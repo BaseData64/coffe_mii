@@ -32,6 +32,7 @@ const statusElement = document.getElementById("nnid-lookup-status");
 
 let currentUser = null;
 let selectedNNID = "";
+let selectedNNIDData = null;
 let lookupToken = 0;
 
 function setStatus(message, state) {
@@ -60,15 +61,24 @@ function imageURL(nnid) {
         "&type=face&width=270&api_id=0";
 }
 
-function restoreAccountPNIDMii() {
-    const pnid = String(localStorage.getItem("makiiverse_pnid") || "").trim();
-    const url = pnid
-        ? API + "/miis/image.png?nnid=" + encodeURIComponent(pnid) + "&type=face&width=270&api_id=1"
-        : "img/games/Dummy_mii_user.png";
-
+function restoreAccountMii() {
+    const accountId = String(localStorage.getItem("makiiverse_pnid") || "").trim();
     ["profile-mii-img", "user-sidebar-avatar"].forEach(function (id) {
         const image = document.getElementById(id);
         if (!image) return;
+        if (typeof window.makiiverseApplyActiveMii === "function") {
+            window.makiiverseApplyActiveMii(image, accountId, "normal", 270);
+            return;
+        }
+
+        const loginMethod = String(localStorage.getItem("makiiverse_login_method") ||
+            localStorage.getItem("makiiverse_mii_source") || "pnid").toLowerCase();
+        const isNNID = loginMethod === "nnid";
+        const identity = accountId || String(localStorage.getItem("makiiverse_nnid") || "").trim();
+        const url = identity
+            ? API + "/miis/image.png?nnid=" + encodeURIComponent(identity) +
+                "&type=face&width=270&api_id=" + (isNNID ? "0" : "1")
+            : "img/games/Dummy_mii_user.png";
         image.onerror = function () {
             this.onerror = null;
             this.src = "img/games/Dummy_mii_user.png";
@@ -78,21 +88,27 @@ function restoreAccountPNIDMii() {
 }
 
 function applyLinkedNNID(nnid) {
-    // Keep the linked NNID and the NNID sign-in alias, but do not let it
-    // replace the user's PNID Mii anywhere in Maki's Bio.
+    // A linked NNID is profile metadata. It must not change the primary Mii source.
     localStorage.setItem("makiiverse_nnid", nnid);
-    restoreAccountPNIDMii();
+    restoreAccountMii();
 }
 
 function clearLinkedNNID() {
+    const primaryLoginMethod = String(localStorage.getItem("makiiverse_login_method") || "pnid").toLowerCase();
     localStorage.removeItem("makiiverse_nnid");
-    restoreAccountPNIDMii();
+
+    // Clearing an optional link must never downgrade a primary NNID login to PNID.
+    if (primaryLoginMethod !== "nnid") {
+        localStorage.setItem("makiiverse_mii_source", "pnid");
+    }
+    restoreAccountMii();
 }
 
 async function findNNID(value, options) {
     const nnid = normalizeNNID(value);
     const token = ++lookupToken;
     selectedNNID = "";
+    selectedNNIDData = null;
     if (linkButton) linkButton.disabled = true;
 
     if (!validateNNID(nnid)) {
@@ -117,6 +133,7 @@ async function findNNID(value, options) {
         }
 
         selectedNNID = nnid;
+        selectedNNIDData = data;
         if (input) input.value = nnid;
         if (nameElement) nameElement.textContent = data.name || nnid;
         if (metaElement) {
@@ -179,10 +196,12 @@ async function saveNNIDLink() {
             nnidNormalized: normalizedNNIDKey(selectedNNID),
             nnidVerified: false,
             nnidSource: "historical-archive-lookup",
+            nnidMiiName: String(selectedNNIDData && (selectedNNIDData.name || selectedNNIDData.miiName || (selectedNNIDData.mii && selectedNNIDData.mii.name)) || "").trim(),
             nnidLinkedAt: serverTimestamp()
         };
         const updates = {};
         Object.keys(patch).forEach(function (key) {
+            if (key === "nnidMiiName" && !patch[key]) return;
             updates["users/" + currentUser.uid + "/" + key] = patch[key];
             if (publicId) updates["public_users/" + publicId + "/" + key] = patch[key];
         });
@@ -218,16 +237,64 @@ onAuthStateChanged(auth, async function (user) {
     }
 
     try {
-        const snapshot = await get(ref(db, "users/" + currentUser.uid + "/nnid"));
-        const saved = snapshot.exists() ? String(snapshot.val() || "") : "";
-        if (saved && validateNNID(saved)) {
-            if (input) input.value = saved;
-            applyLinkedNNID(saved);
-            await findNNID(saved, { silent: true });
+        // Read the whole account record. `identityType` tells us whether this NNID
+        // is the account's primary login identity or only an optional linked ID.
+        const snapshot = await get(ref(db, "users/" + currentUser.uid));
+        const account = snapshot.exists() ? (snapshot.val() || {}) : {};
+        const storedLoginMethod = String(localStorage.getItem("makiiverse_login_method") ||
+            localStorage.getItem("makiiverse_mii_source") || "pnid").toLowerCase();
+        const accountType = String(account.identityType || storedLoginMethod).toLowerCase() === "nnid"
+            ? "nnid"
+            : "pnid";
+        const accountId = String(account.pnid || localStorage.getItem("makiiverse_pnid") || "").trim();
+
+        if (accountId) localStorage.setItem("makiiverse_pnid", accountId);
+        localStorage.setItem("makiiverse_login_method", accountType);
+        localStorage.setItem("makiiverse_mii_source", accountType);
+
+        if (accountType === "nnid") {
+            // Older NNID accounts may not have the dedicated `nnid` property.
+            // Their primary identifier is still stored in the legacy `pnid` field.
+            const primaryNNID = String(account.nnid || accountId ||
+                localStorage.getItem("makiiverse_nnid") || "").trim();
+            if (primaryNNID && validateNNID(primaryNNID)) {
+                localStorage.setItem("makiiverse_nnid", primaryNNID);
+                if (input) input.value = primaryNNID;
+                restoreAccountMii();
+                await findNNID(primaryNNID, { silent: true });
+            } else {
+                // Preserve NNID mode even if the archive lookup metadata is absent.
+                restoreAccountMii();
+                if (!selectedNNID) setStatus("La cuenta inició con NNID, pero no hay un identificador NNID válido guardado.", "error");
+            }
+            return;
+        }
+
+        // PNID is the primary identity. A linked NNID is shown as metadata only.
+        const linkedNNID = String(account.nnid || "").trim();
+        if (linkedNNID && validateNNID(linkedNNID)) {
+            if (input) input.value = linkedNNID;
+            applyLinkedNNID(linkedNNID);
+            const linkedArchiveData = await findNNID(linkedNNID, { silent: true });
+            const linkedMiiName = String(linkedArchiveData && (linkedArchiveData.name || linkedArchiveData.miiName || (linkedArchiveData.mii && linkedArchiveData.mii.name)) || "").trim();
+            if (linkedMiiName && linkedMiiName !== String(account.nnidMiiName || "").trim()) {
+                const metadataUpdates = {};
+                metadataUpdates["users/" + currentUser.uid + "/nnidMiiName"] = linkedMiiName;
+                if (account.publicId) metadataUpdates["public_users/" + String(account.publicId) + "/nnidMiiName"] = linkedMiiName;
+                try {
+                    await update(ref(db), metadataUpdates);
+                    account.nnidMiiName = linkedMiiName;
+                } catch (cacheError) {
+                    console.warn("[Maki's Bio NNID] No se pudo guardar el nombre del Mii vinculado:", cacheError);
+                }
+            }
         } else {
             clearLinkedNNID();
         }
+        restoreAccountMii();
     } catch (error) {
-        console.warn("[Maki's Bio NNID] No se pudo cargar el NNID guardado:", error);
+        console.warn("[Maki's Bio NNID] No se pudo cargar la identidad NNID guardada:", error);
+        // Do not mutate the selected source on a transient database read failure.
+        restoreAccountMii();
     }
 });

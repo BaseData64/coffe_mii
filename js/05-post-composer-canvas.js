@@ -103,7 +103,13 @@ function cerrarModalPostGeneral() {
 
 function actualizarAvatarModal(pnid, expresion) {
     const avatarDiv = document.getElementById('avatar-mii-post');
-    const urlMii = `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(pnid)}&type=face&width=270&expression=${encodeURIComponent(expresion)}&api_id=1`;
+    if (!avatarDiv) return;
+    const loginMethod = String(localStorage.getItem('makiiverse_login_method') ||
+        localStorage.getItem('makiiverse_mii_source') || 'pnid').toLowerCase();
+    const apiId = loginMethod === 'nnid' ? '0' : '1';
+    const urlMii = typeof window.makiiverseGetMiiImageURL === 'function'
+        ? window.makiiverseGetMiiImageURL(pnid, expresion || 'normal', 270)
+        : `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(pnid)}&type=face&width=270&expression=${encodeURIComponent(expresion || 'normal')}&api_id=${apiId}`;
     avatarDiv.style.backgroundImage = `url('${urlMii}')`;
 }
 
@@ -775,6 +781,7 @@ function publicarPostGeneral() {
     const nuevoMensaje = {
         id: Date.now(),
         autor: pnid,
+        identityType: String(localStorage.getItem('makiiverse_login_method') || 'pnid').toLowerCase() === 'nnid' ? 'nnid' : 'pnid',
         tipo: contenidoPost.tipo,
         contenido: contenidoPost.valor,
 
@@ -833,7 +840,10 @@ function renderizarMensajes() {
     const usuarioActual = localStorage.getItem('makiiverse_pnid') || 'Makii';
 
     mensajesGuardados.forEach(msg => {
-        const urlMii = `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(msg.autor)}&type=face&width=270&expression=${encodeURIComponent(msg.expresion)}&api_id=1`;
+        const isOwnLegacyPost = String(msg.autor || '').toLowerCase() === String(usuarioActual || '').toLowerCase();
+        const messageIdentityType = String(msg.identityType || (isOwnLegacyPost ? localStorage.getItem('makiiverse_login_method') : 'pnid') || 'pnid').toLowerCase();
+        const postApiId = messageIdentityType === 'nnid' ? '0' : '1';
+        const urlMii = `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(msg.autor)}&type=face&width=270&expression=${encodeURIComponent(msg.expresion || 'normal')}&api_id=${postApiId}`;
         
         const contenedorPost = document.createElement('div');
         contenedorPost.className = 'miiverse-card';

@@ -1,3 +1,1 @@
-COMING SOON
-
-ESPERNSE 
+/* Reserved for future Mii session management. Intentionally inactive. */

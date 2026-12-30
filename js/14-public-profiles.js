@@ -57,6 +57,8 @@ const makiPublicDB =
 let makiCurrentUser = null;
 let makiCurrentPublicId = null;
 let makiViewingPublicId = null;
+let makiViewingProfileData = null;
+let makiViewingProfileIsOwn = false;
 let makiRouterReady = false;
 
 
@@ -235,6 +237,50 @@ function randomPublicId() {
 }
 
 
+function normalizePublicIdentityKey(value) {
+    return String(value || "").trim().toLowerCase().replace(/[-_.]/g, "");
+}
+
+function resolveAccountIdentityType(user, userData) {
+    const savedType = String(userData && userData.identityType || "").toLowerCase();
+    if (savedType === "nnid" || savedType === "pnid") return savedType;
+
+    // Older account records may lack identityType. Firebase Auth email namespace
+    // was separated when NNID login was introduced, so it is a reliable fallback.
+    const email = String(user && user.email || "").toLowerCase();
+    return email.endsWith("@nnid.makiiverse.com") ? "nnid" : "pnid";
+}
+
+function resolvePublicProfileIdentityType(profileData, primaryId) {
+    const savedType = String(profileData && profileData.identityType || "").toLowerCase();
+    if (savedType === "nnid" || savedType === "pnid") return savedType;
+
+    // Backward compatibility for older public profiles that stored the primary
+    // NNID in both `pnid` (legacy field) and `nnid`, but not identityType.
+    const publicNNID = String(profileData && profileData.nnid || "").trim();
+    return publicNNID &&
+        normalizePublicIdentityKey(publicNNID) === normalizePublicIdentityKey(primaryId)
+        ? "nnid"
+        : "pnid";
+}
+
+function buildPublicIdentityPatch(identityType, primaryId, userData) {
+    const patch = { identityType: identityType };
+    const savedNNID = String(userData && userData.nnid || "").trim();
+    const publicNNID = identityType === "nnid" ? (savedNNID || primaryId) : savedNNID;
+
+    if (publicNNID) {
+        patch.nnid = publicNNID;
+        patch.nnidLower = publicNNID.toLowerCase();
+        patch.nnidNormalized = normalizePublicIdentityKey(publicNNID);
+        const linkedMiiName = String(userData && userData.nnidMiiName || "").trim();
+        if (linkedMiiName) patch.nnidMiiName = linkedMiiName;
+    }
+
+    return patch;
+}
+
+
 async function ensurePublicProfile(user, pnidFallback) {
     if (!user) {
         return null;
@@ -266,6 +312,13 @@ async function ensurePublicProfile(user, pnidFallback) {
         (user.email ? user.email.split("@")[0] : "User")
     ).trim();
 
+    const accountIdentityType = resolveAccountIdentityType(user, userData);
+    const publicIdentityPatch = buildPublicIdentityPatch(
+        accountIdentityType,
+        pnid,
+        userData
+    );
+
     /*
        Si ya existe un publicId, JAMÁS lo cambiamos.
        Solo reconstruimos public_users/{id} si faltara.
@@ -284,13 +337,24 @@ async function ensurePublicProfile(user, pnidFallback) {
             const publicSnapshot = await get(publicRef);
 
             if (!publicSnapshot.exists()) {
-                await set(publicRef, {
+                await set(publicRef, Object.assign({
                     publicId: publicId,
                     pnid: pnid,
                     pnidLower: pnid.toLowerCase(),
                     displayName: pnid,
                     createdAt: userData.createdAt || Date.now()
-                });
+                }, publicIdentityPatch));
+            } else {
+                const existingPublicData = publicSnapshot.val() || {};
+                const identityNeedsSync =
+                    existingPublicData.identityType !== accountIdentityType ||
+                    (publicIdentityPatch.nnid && existingPublicData.nnid !== publicIdentityPatch.nnid) ||
+                    (publicIdentityPatch.nnidNormalized && existingPublicData.nnidNormalized !== publicIdentityPatch.nnidNormalized) ||
+                    (publicIdentityPatch.nnidMiiName && existingPublicData.nnidMiiName !== publicIdentityPatch.nnidMiiName);
+
+                if (identityNeedsSync) {
+                    await update(publicRef, publicIdentityPatch);
+                }
             }
 
             localStorage.setItem(
@@ -343,13 +407,13 @@ async function ensurePublicProfile(user, pnidFallback) {
                Ahora public_users permite la escritura porque
                users/{auth.uid}/publicId ya coincide con candidate.
             */
-            await set(publicRef, {
+            await set(publicRef, Object.assign({
                 publicId: candidate,
                 pnid: pnid,
                 pnidLower: pnid.toLowerCase(),
                 displayName: pnid,
                 createdAt: Date.now()
-            });
+            }, publicIdentityPatch));
 
             localStorage.setItem(
                 "makiiverse_public_id",
@@ -386,13 +450,13 @@ async function ensurePublicProfile(user, pnidFallback) {
                         "public_users/" + savedId
                     );
 
-                    await set(savedPublicRef, {
+                    await set(savedPublicRef, Object.assign({
                         publicId: savedId,
                         pnid: pnid,
                         pnidLower: pnid.toLowerCase(),
                         displayName: pnid,
                         createdAt: Date.now()
-                    });
+                    }, publicIdentityPatch));
 
                     localStorage.setItem(
                         "makiiverse_public_id",
@@ -445,13 +509,89 @@ function escapeHTML(value) {
 }
 
 
-async function getMiiName(pnid) {
+/* CF_Miiverse Profile Memo accepts a user's own screenshot post, not an arbitrary cover upload. */
+function getPublicPostImage(post) {
+    if (!post || typeof post !== "object") return "";
+    const candidates = [post.imagenAdjunta, post.contenido];
+    for (const candidate of candidates) {
+        const value = String(candidate || "").trim();
+        if (/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(value)) return value;
+        if (/^https:\/\/[^\s"'<>]+$/i.test(value)) return value;
+    }
+    return "";
+}
+
+
+function showEmptyProfileMemo(isOwn) {
+    const memo = document.getElementById("maki-profile-memo");
+    if (!memo) return;
+    memo.classList.add("no-profile-memo");
+    memo.classList.remove("has-profile-memo", "has-custom-profile-banner");
+    memo.innerHTML = isOwn
+        ? '<button type="button" class="maki-profile-memo-empty-upload" data-profile-banner-open><strong>Click to add your profile banner</strong><small>Choose a PNG, JPG or WEBP image · Max. 5 MB</small></button><span id="maki-profile-banner-status" class="maki-profile-banner-status" role="status" aria-live="polite"></span>'
+        : '<span class="maki-profile-memo-placeholder" aria-hidden="true"></span>';
+}
+
+
+async function renderProfileMemo(postId, pnid, isOwn, customBannerUrl) {
+    const memo = document.getElementById("maki-profile-memo");
+    if (!memo) return;
+
+    const requestedPostId = String(postId || "");
+    const requestedProfileId = makiViewingPublicId;
+    const bannerUrl = String(customBannerUrl || "").trim();
+
+    // Makiiverse custom banners take visual priority; Favorite Post remains as fallback.
+    if (/^https:\/\/[^\s"'<>]+$/i.test(bannerUrl)) {
+        memo.classList.remove("no-profile-memo");
+        memo.classList.add("has-profile-memo", "has-custom-profile-banner");
+        memo.innerHTML = (isOwn
+            ? '<button type="button" class="maki-profile-memo-custom-upload" data-profile-banner-open aria-label="Change profile banner"><img class="maki-profile-memo-image maki-profile-custom-banner-image" src="' + escapeHTML(bannerUrl) + '" alt="Custom profile banner" loading="lazy" referrerpolicy="no-referrer"><span class="maki-profile-banner-hover-hint">Change banner</span></button><div class="maki-profile-banner-owner-actions"><button type="button" class="maki-profile-banner-remove-inline" data-profile-banner-remove>Remove banner</button></div><span id="maki-profile-banner-status" class="maki-profile-banner-status" role="status" aria-live="polite"></span>'
+            : '<img class="maki-profile-memo-image maki-profile-custom-banner-image" src="' + escapeHTML(bannerUrl) + '" alt="Custom profile banner" loading="lazy" referrerpolicy="no-referrer">');
+        return;
+    }
+    memo.classList.remove("has-custom-profile-banner");
+
+    if (!/^[A-Za-z0-9_-]{1,128}$/.test(requestedPostId)) {
+        showEmptyProfileMemo(isOwn);
+        return;
+    }
+
+    try {
+        const snapshot = await get(ref(makiPublicDB, "posts/" + requestedPostId));
+        if (makiViewingPublicId !== requestedProfileId) return;
+        if (!snapshot.exists()) {
+            showEmptyProfileMemo(isOwn);
+            return;
+        }
+
+        const post = snapshot.val() || {};
+        const sameAuthor = String(post.autor || "").toLowerCase() === String(pnid || "").toLowerCase();
+        const image = getPublicPostImage(post);
+        if (!sameAuthor || !image) {
+            showEmptyProfileMemo(isOwn);
+            return;
+        }
+
+        memo.classList.remove("no-profile-memo");
+        memo.classList.add("has-profile-memo");
+        memo.innerHTML = isOwn
+            ? '<button type="button" class="maki-profile-memo-custom-upload maki-profile-memo-favorite-upload" data-profile-banner-open aria-label="Click to add a custom profile banner"><img class="maki-profile-memo-image" src="' + escapeHTML(image) + '" alt="Favorite Post preview" loading="lazy"><span class="maki-profile-banner-hover-hint">Click to add your custom banner</span></button><button type="button" class="maki-profile-banner-view-favorite" data-profile-banner-view-post="' + escapeHTML(postId) + '">View Favorite Post</button><span id="maki-profile-banner-status" class="maki-profile-banner-status" role="status" aria-live="polite"></span>'
+            : '<button type="button" class="maki-profile-memo-link" onclick="window.focusMakiPublicPost && window.focusMakiPublicPost(\'' + escapeHTML(postId) + '\')" aria-label="View favorite post"><img class="maki-profile-memo-image" src="' + escapeHTML(image) + '" alt="Favorite post" loading="lazy"></button>';
+    } catch (error) {
+        console.warn("Could not load the CF_Miiverse-style Profile Memo:", error);
+        showEmptyProfileMemo(isOwn);
+    }
+}
+
+
+async function getMiiName(pnid, apiId) {
     try {
         const response =
             await fetch(
                 "https://mii-unsecure.ariankordi.net/mii_data/" +
                 encodeURIComponent(pnid) +
-                "?api_id=1"
+                "?api_id=" + (apiId === 0 ? "0" : "1")
             );
 
         if (!response.ok) {
@@ -469,6 +609,73 @@ async function getMiiName(pnid) {
         );
     } catch (error) {
         return pnid;
+    }
+}
+
+
+let linkedNNIDRenderToken = 0;
+
+async function renderLinkedNNIDIdentity(profileData, primaryIdentityType, primaryId, isOwn, publicId) {
+    const panel = document.getElementById("maki-linked-nnid-panel");
+    const image = document.getElementById("maki-linked-nnid-mii");
+    const nameNode = document.getElementById("maki-linked-nnid-name");
+    const idNode = document.getElementById("maki-linked-nnid-id");
+    if (!panel || !image || !nameNode || !idNode) return;
+
+    const linkedNNID = String(profileData && profileData.nnid || "").trim();
+    const isPrimaryNNID = String(primaryIdentityType || "").toLowerCase() === "nnid";
+    const sameAsPrimary = normalizePublicIdentityKey(linkedNNID) === normalizePublicIdentityKey(primaryId);
+
+    // A primary NNID login already uses this Mii in the main profile header.
+    // The secondary tile is only for PNID accounts with a separately linked NNID.
+    if (!linkedNNID || isPrimaryNNID || sameAsPrimary) {
+        panel.hidden = true;
+        image.onerror = null;
+        return;
+    }
+
+    const token = ++linkedNNIDRenderToken;
+    const cachedName = String(profileData.nnidMiiName || "").trim();
+    const archiveBase = "https://mii-unsecure.ariankordi.net";
+
+    panel.hidden = false;
+    panel.setAttribute("data-linked-nnid", linkedNNID);
+    idNode.textContent = "NNID: " + linkedNNID;
+    nameNode.textContent = cachedName || "Loading Mii name…";
+
+    image.onerror = function() {
+        if (token !== linkedNNIDRenderToken) return;
+        this.onerror = null;
+        this.src = "img/games/Dummy_mii_user.png";
+        this.alt = "Mii unavailable in the NNID archive";
+    };
+    image.alt = linkedNNID + " linked NNID Mii";
+    image.src = archiveBase + "/miis/image.png?nnid=" + encodeURIComponent(linkedNNID) +
+        "&type=face&width=270&api_id=0";
+
+    // The NNID archive is the source for the secondary identity, not the PNID archive.
+    const resolvedName = await getMiiName(linkedNNID, 0);
+    if (token !== linkedNNIDRenderToken || panel.getAttribute("data-linked-nnid") !== linkedNNID) return;
+
+    const displayName = resolvedName && resolvedName !== linkedNNID
+        ? resolvedName
+        : (cachedName || linkedNNID);
+    nameNode.textContent = displayName;
+
+    // Cache the resolved Mii name so it remains available while the profile is loading
+    // and can be mirrored to public_users for visitors who are not signed in.
+    if (isOwn && displayName !== linkedNNID && displayName !== cachedName && makiCurrentUser && makiCurrentUser.uid) {
+        profileData.nnidMiiName = displayName;
+        const updates = {};
+        updates["users/" + makiCurrentUser.uid + "/nnidMiiName"] = displayName;
+        if (/^[0-9]{9}$/.test(String(publicId || ""))) {
+            updates["public_users/" + publicId + "/nnidMiiName"] = displayName;
+        }
+        try {
+            await update(ref(makiPublicDB), updates);
+        } catch (error) {
+            console.warn("Could not cache the linked NNID Mii name:", error);
+        }
     }
 }
 
@@ -531,6 +738,10 @@ function setProfileLoading(publicId) {
         wall.innerHTML =
             '<div class="maki-public-empty">Loading profile...</div>';
     }
+
+    makiViewingProfileData = null;
+    makiViewingProfileIsOwn = false;
+    showEmptyProfileMemo(false);
 }
 
 
@@ -569,6 +780,12 @@ function setProfileOwnership(isOwn) {
             isOwn
                 ? "Your Profile"
                 : "User Page";
+    }
+
+    const memo = document.getElementById("maki-profile-memo");
+    if (memo) {
+        memo.setAttribute("data-profile-owner", isOwn ? "true" : "false");
+        memo.setAttribute("data-profile-public-id", String(makiViewingPublicId || ""));
     }
 }
 
@@ -719,7 +936,7 @@ window.actualizarYeahsPerfilDesdeMapa =
     };
 
 
-async function renderPublicPosts(pnid) {
+async function renderPublicPosts(pnid, isOwn, favoritePostId, profileIdentityType) {
     const wall =
         document.getElementById(
             "muro-posts-usuario"
@@ -803,10 +1020,13 @@ async function renderPublicPosts(pnid) {
         return;
     }
 
+    const postMiiIdentity = isOwn && typeof window.makiiverseGetActiveMiiIdentity === "function"
+        ? window.makiiverseGetActiveMiiIdentity(pnid)
+        : { id: pnid, apiId: profileIdentityType === "nnid" ? 0 : 1 };
     const miiBase =
         "https://mii-unsecure.ariankordi.net/miis/image.png" +
-        "?nnid=" + encodeURIComponent(pnid) +
-        "&type=face&width=270&api_id=1";
+        "?nnid=" + encodeURIComponent(postMiiIdentity.id || pnid) +
+        "&type=face&width=270&api_id=" + (postMiiIdentity.apiId === 0 ? "0" : "1");
 
     wall.innerHTML =
         results.map(
@@ -820,10 +1040,25 @@ async function renderPublicPosts(pnid) {
                     "&expression=" +
                     encodeURIComponent(expression);
 
+                const postImage = getPublicPostImage(post);
+                const isImagePost = Boolean(postImage);
+                const contentValue = String(post.contenido || "").trim();
+                const contentIsImage = /^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(contentValue) || (/^https:\/\/[^\s"'<>]+$/i.test(contentValue) && postImage === contentValue);
+                const textHTML = String(post.contenido || "").trim() && !contentIsImage
+                    ? '<p class="maki-public-post-text">' + escapeHTML(post.contenido) + '</p>'
+                    : "";
+                const attachmentHTML = postImage
+                    ? '<img class="maki-public-post-image" src="' + escapeHTML(postImage) + '" alt="Post image" loading="lazy">'
+                    : "";
+                const memoButton = isOwn && isImagePost
+                    ? '<button type="button" class="maki-profile-set-memo' + (String(favoritePostId || "") === String(post.id) ? ' is-current' : '') + '" data-profile-memo-post="' + escapeHTML(post.id) + '">' + (String(favoritePostId || "") === String(post.id) ? 'Current Profile Memo' : 'Set as Profile Memo') + '</button>'
+                    : "";
+
                 return `
-                    <article class="maki-public-post">
+                    <article id="maki-public-post-${escapeHTML(post.id)}" class="maki-public-post">
                         <div class="maki-public-post-mii">
                             <img
+                                data-pnid="${escapeHTML(pnid)}"
                                 src="${escapeHTML(miiUrl)}"
                                 alt=""
                                 onerror="this.src='img/games/Dummy_mii_user.png';"
@@ -835,24 +1070,14 @@ async function renderPublicPosts(pnid) {
                                 ${escapeHTML(post.fecha || "")}
                             </div>
 
-                            ${
-                                String(post.contenido || "").startsWith("data:image/")
-                                    ? `
-                                        <img
-                                            class="maki-public-post-image"
-                                            src="${escapeHTML(post.contenido)}"
-                                            alt="Drawing"
-                                        >
-                                    `
-                                    : `
-                                        <p class="maki-public-post-text">${escapeHTML(post.contenido || "")}</p>
-                                    `
-                            }
+                            ${textHTML}
+                            ${attachmentHTML}
                             <div class="maki-public-post-actions">
                                 <button type="button" class="maki-profile-yeah" data-chat-yeah-post="${escapeHTML(post.id)}" onclick="toggleYeahReal('${escapeHTML(post.id)}')">
                                     <span class="maki-yeah-icon">E</span><span>Yeah!</span>
                                 </button>
                                 <span class="maki-profile-yeah-count" data-chat-yeah-count="${escapeHTML(post.id)}">0</span>
+                                ${memoButton}
                             </div>
                         </div>
                     </article>
@@ -906,8 +1131,20 @@ async function renderProfile(publicId, profileData) {
             "profile-mii-img"
         );
 
+    const isOwn = Boolean(
+        makiCurrentUser &&
+        makiCurrentPublicId === publicId
+    );
+    const profileIdentityType = isOwn
+        ? String(localStorage.getItem("makiiverse_login_method") ||
+            resolvePublicProfileIdentityType(profileData, pnid)).toLowerCase()
+        : resolvePublicProfileIdentityType(profileData, pnid);
+    const activeMiiIdentity = isOwn && typeof window.makiiverseGetActiveMiiIdentity === "function"
+        ? window.makiiverseGetActiveMiiIdentity(pnid)
+        : { id: pnid, apiId: profileIdentityType === "nnid" ? 0 : 1, type: profileIdentityType };
+
     const displayName =
-        await getMiiName(pnid);
+        await getMiiName(activeMiiIdentity.id || pnid, activeMiiIdentity.apiId);
 
     if (username) {
         username.textContent =
@@ -916,13 +1153,13 @@ async function renderProfile(publicId, profileData) {
 
     if (pnidElement) {
         pnidElement.textContent =
-            pnid;
+            (profileIdentityType === "nnid" ? "NNID: " : "PNID: ") + pnid;
     }
 
     if (nnidElement) {
-        nnidElement.textContent = linkedNNID
-            ? "NNID: " + linkedNNID + " · unverified"
-            : "NNID: not linked";
+        nnidElement.textContent = profileIdentityType === "nnid"
+            ? "Primary identity · NNID ownership not verified"
+            : (linkedNNID ? "NNID: " + linkedNNID + " · unverified" : "NNID: not linked");
     }
 
     if (publicIdElement) {
@@ -944,34 +1181,30 @@ async function renderProfile(publicId, profileData) {
     }
 
     if (mii) {
-        // A linked NNID is retained for account login/identity metadata only.
-        // Public avatars always represent the profile's own PNID Mii.
-        mii.src =
-            "https://mii-unsecure.ariankordi.net/miis/image.png" +
-            "?nnid=" +
-            encodeURIComponent(pnid) +
-            "&type=face&width=270&api_id=1";
-
-        mii.onerror =
-            function() {
+        mii.setAttribute("data-pnid", pnid);
+        if (isOwn && typeof window.makiiverseApplyActiveMii === "function") {
+            window.makiiverseApplyActiveMii(mii, pnid, "normal", 270);
+        } else {
+            mii.src =
+                "https://mii-unsecure.ariankordi.net/miis/image.png" +
+                "?nnid=" +
+                encodeURIComponent(pnid) +
+                "&type=face&width=270&api_id=" + (profileIdentityType === "nnid" ? "0" : "1");
+            mii.onerror = function() {
                 this.onerror = null;
-                this.src =
-                    "img/games/Dummy_mii_user.png";
+                this.src = "img/games/Dummy_mii_user.png";
             };
+        }
     }
 
-    let isOwn = false;
-
-    if (
-        makiCurrentUser &&
-        makiCurrentPublicId === publicId
-    ) {
-        isOwn = true;
-    }
+    await renderLinkedNNIDIdentity(profileData, profileIdentityType, pnid, isOwn, publicId);
 
     setProfileOwnership(isOwn);
 
-    await renderPublicPosts(pnid);
+    makiViewingProfileData = Object.assign({}, profileData);
+    makiViewingProfileIsOwn = isOwn;
+    await renderProfileMemo(profileData.favoritePostId || "", pnid, isOwn, profileData.customBannerUrl || "");
+    await renderPublicPosts(pnid, isOwn, profileData.favoritePostId || "", profileIdentityType);
 }
 
 
@@ -1132,6 +1365,42 @@ window.abrirPerfilPublico =
     };
 
 
+window.actualizarMakiProfileMemo = async function(postId) {
+    if (!makiViewingPublicId || !makiViewingProfileData) return;
+    const nextPostId = String(postId || "");
+    makiViewingProfileData.favoritePostId = nextPostId;
+    await renderProfileMemo(nextPostId, makiViewingProfileData.pnid || "", makiViewingProfileIsOwn, makiViewingProfileData.customBannerUrl || "");
+    document.querySelectorAll("[data-profile-memo-post]").forEach(function(button) {
+        const isCurrent = String(button.getAttribute("data-profile-memo-post") || "") === nextPostId;
+        button.classList.toggle("is-current", isCurrent);
+        button.textContent = isCurrent ? "Current Profile Memo" : "Set as Profile Memo";
+    });
+};
+
+
+window.actualizarMakiCustomProfileBanner = async function(bannerUrl, bannerPath) {
+    if (!makiViewingPublicId || !makiViewingProfileData) return;
+    makiViewingProfileData.customBannerUrl = String(bannerUrl || "");
+    if (typeof bannerPath === "string") {
+        makiViewingProfileData.customBannerPath = bannerPath;
+    }
+    await renderProfileMemo(
+        makiViewingProfileData.favoritePostId || "",
+        makiViewingProfileData.pnid || "",
+        makiViewingProfileIsOwn,
+        makiViewingProfileData.customBannerUrl
+    );
+};
+
+window.focusMakiPublicPost = function(postId) {
+    const target = document.getElementById("maki-public-post-" + String(postId || ""));
+    if (!target) return;
+    target.scrollIntoView({ behavior: "smooth", block: "center" });
+    target.classList.add("maki-public-post-focused");
+    window.setTimeout(function() { target.classList.remove("maki-public-post-focused"); }, 1400);
+};
+
+
 window.copiarUrlPerfilPublico =
     async function(button) {
         const publicId =
@@ -1251,6 +1520,9 @@ window.cerrarSesion =
         localStorage.removeItem(
             "makiiverse_public_id"
         );
+        localStorage.removeItem("makiiverse_nnid");
+        localStorage.removeItem("makiiverse_mii_source");
+        localStorage.removeItem("makiiverse_login_method");
 
         window.location.href =
             "login.html";

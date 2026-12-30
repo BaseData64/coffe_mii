@@ -43,7 +43,8 @@
             'vista-verified-store',
             'vista-messages',
             'vista-weekly-mii-clickers',
-            'vista-settings'
+            'vista-settings',
+            'vista-news'
         ];
         
         vistas.forEach(function(id) {
@@ -62,11 +63,17 @@
             7: 'vista-quepasara',
             8: 'vista-verified-store',
             9: 'vista-weekly-mii-clickers',
-            10: 'vista-settings'
+            10: 'vista-settings',
+            11: 'vista-news'
         };
         
         var destino = document.getElementById(mapaVistas[irA] || 'vista-perfil');
         if (destino) destino.style.display = 'block';
+
+        // Opening News marks the current account's bot notifications as read.
+        if (irA === 11 && typeof window.marcarMakiNewsLeidas === 'function') {
+            window.marcarMakiNewsLeidas();
+        }
 
         // Si salimos de User Page, regresamos la URL a la ruta base.
         if (

@@ -4,20 +4,24 @@
    Mode: classic script
    ============================================================ */
 
- window.addEventListener('DOMContentLoaded', () => {
+window.addEventListener('DOMContentLoaded', () => {
     const pnidGuardado = localStorage.getItem('makiiverse_pnid');
+    if (!pnidGuardado) return;
 
-    if (pnidGuardado) {
-        // Solo buscamos y reemplazamos la imagen del Mii
-        const avatarSidebar = document.getElementById('user-sidebar-avatar');
-        
-        if (avatarSidebar) {
-            avatarSidebar.src = `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(pnidGuardado)}&type=face&width=270&api_id=1`;
-            
-            // Si por alguna razón la API falla, regresamos a la silueta
-            avatarSidebar.onerror = function() {
-                this.src = 'img/games/Dummy_mii_user.png';
-            };
-        }
+    const avatarSidebar = document.getElementById('user-sidebar-avatar');
+    if (!avatarSidebar) return;
+
+    avatarSidebar.setAttribute('data-pnid', pnidGuardado);
+    if (typeof window.makiiverseApplyActiveMii === 'function') {
+        window.makiiverseApplyActiveMii(avatarSidebar, pnidGuardado, 'normal', 270);
+    } else {
+        const loginMethod = String(localStorage.getItem('makiiverse_login_method') ||
+            localStorage.getItem('makiiverse_mii_source') || 'pnid').toLowerCase();
+        const apiId = loginMethod === 'nnid' ? '0' : '1';
+        avatarSidebar.onerror = function() {
+            this.onerror = null;
+            this.src = 'img/games/Dummy_mii_user.png';
+        };
+        avatarSidebar.src = `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(pnidGuardado)}&type=face&width=270&api_id=${apiId}`;
     }
 });

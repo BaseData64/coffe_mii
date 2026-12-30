@@ -645,7 +645,7 @@
            aseguramos que no tenga badge.
         */
 
-        if (!cuenta) {
+        if (!cuenta || cuenta.verified !== true) {
 
 
             quitarBadge(

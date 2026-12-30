@@ -1,20 +1,33 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+    <script>
+        (function () {
+            var query = String(window.location.search || "");
+            var forced = /(?:^|[?&])(?:welcome|showWelcome|forceWelcome)=(?:1|true|force|preview|show)(?:&|$)/i.test(query) ||
+                /^#(?:welcome|show-welcome|intro)$/i.test(String(window.location.hash || ""));
+            if (!forced) return;
+            var destination = new URL("login.html", window.location.href);
+            destination.search = query;
+            destination.hash = "#welcome";
+            window.location.replace(destination.href);
+        }());
+    </script>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script type="module" src="login/basedata.js?v=pnid-mii-restore-1"></script>
+    <link rel="icon" type="image/png" href="img/makis-bio-icon.png">
+    <script type="module" src="login/basedata.js?v=nnid-account-source-fix-20261130"></script>
     <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="index.css?v=user-settings-topbar-portal-match-1">
+    <link rel="stylesheet" href="index.css?v=mii-clicker-identity-ranking-20261229">
     
         
     
     <!-- 1. Primero cargamos el gestor -->
-    <script src="mii/MiiLog.js"></script> 
+    <script type="module" src="mii/MiiLog.js?v=nnid-account-source-fix-20261130"></script> 
     <script src="mii/Specialuser.js"></script> 
-    <script type="module" src="login/basedata.js?v=pnid-mii-restore-1"></script>
-    <script src="mii/Userdata.js"></script>
-    <script src="portal/post/accounts.js"></script>
+    <script type="module" src="login/basedata.js?v=nnid-account-source-fix-20261130"></script>
+    <script type="module" src="mii/Userdata.js"></script>
+    <script src="portal/post/accounts.js?v=nnid-account-source-fix-20261130"></script>
 
 
 <script src="js/01-init-portal.js"></script>
@@ -46,7 +59,7 @@
     </li>
 
     <li id="global-menu-feed" class="card card-standard">
-        <a href="javascript:void(0);" onclick="conmutarPortal(4, 'global-menu-feed')">
+        <a href="javascript:void(0);" onclick="conmutarPortal(4, 'global-menu-feed'); return false;">
             <span class="sidebar-old-icon icons">1</span>
             <span class="sidebar-label name">Networks</span>
         </a>
@@ -56,6 +69,14 @@
         <a href="javascript:void(0);" onclick="conmutarPortal(0, 'global-menu-community')">
             <span class="sidebar-old-icon symbol">a</span>
             <span class="sidebar-label label">about me</span>
+        </a>
+    </li>
+
+    <li id="global-menu-news" class="card card-standard">
+        <a href="javascript:void(0);" onclick="conmutarPortal(11, 'global-menu-news'); return false;" aria-label="Open News">
+            <span class="sidebar-old-icon icons" aria-hidden="true">n</span>
+            <span class="sidebar-label name">News</span>
+            <span id="global-menu-news-count" class="maki-news-unread-count" hidden aria-label="Unread notifications">0</span>
         </a>
     </li>
 
@@ -106,480 +127,146 @@
 
 <div
     id="vista-perfil"
-
-    style="
-        display:block;
-        position:relative;
-        z-index:1;
-    "
+    class="maki-cf-communities-home"
+    style="display:block; position:relative; z-index:1;"
 >
-
-
-    <!-- ========================================================
-         ========================================================
-                            TOPBAR
-         ========================================================
-         ======================================================== -->
-
-    <div class="home-topbar">
-
-
-        <div class="home-topbar-inner">
-
-
-            <h1>
-                Maki's Bio
-            </h1>
-
-
-            <div class="home-topbar-actions">
+    <!-- Mii Clicker cyan topbar, adapted for the Communities home view -->
+    <header class="maki-cf-home-header mii-clicker-topbar">
+        <div class="mii-clicker-topbar-content">
+            <h1 class="maki-cf-home-page-title">Communities</h1>
+            <div class="mii-clicker-topbar-actions">
                 <button
                     id="verified-store-trigger"
-                    class="verified-store-trigger"
+                    class="verified-store-trigger maki-cf-home-verified-trigger mii-clicker-view-ranking-button"
                     type="button"
                     aria-label="Obtener verificación"
                     title="Obtener verificación"
                 >
-                    <svg class="verified-store-trigger-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-                        <path d="M12 2.1 14.8 8h6.3l-4.8 4.1 1.8 6.2L12 14.9l-6.1 3.4 1.8-6.2L2.9 8h6.3z" />
-                    </svg>
-                    <span>OBTENER VERIFICACIÓN</span>
+                    <span class="verified-store-trigger-icon mii-clicker-ranking-miiverse-icon" aria-hidden="true">v</span>
+                    <span class="verified-store-trigger-label mii-clicker-ranking-button-label">Obtener verificación</span>
                 </button>
+            </div>
+        </div>
+    </header>
 
-                <div class="home-topbar-badge">
-                    HOME
+    <main class="maki-cf-home-body">
+        <div class="maki-cf-home-community-list">
+            <!-- Daily community user: the account with the most posts today. -->
+            <div class="maki-cf-home-banner-container">
+                <div class="maki-cf-home-identified-banner" aria-live="polite">
+                    <span class="maki-cf-home-avatar-frame">
+                        <img
+                            id="maki-daily-user-mii"
+                            src="img/games/Dummy_mii_user.png"
+                            alt="Mii del usuario del día"
+                            class="maki-cf-home-avatar"
+                        >
+                    </span>
+                    <span class="maki-cf-home-banner-copy">
+                        <span id="maki-daily-user-name" class="maki-cf-home-banner-title">Cargando...</span>
+                        <span id="maki-daily-user-id" class="maki-cf-home-banner-pnid"></span>
+                        <span id="maki-daily-user-count" class="maki-cf-home-banner-text">Buscando las publicaciones de hoy...</span>
+                    </span>
+                    <span id="maki-daily-user-badge" class="maki-cf-home-welcome">EL USUARIO DEL DÍA</span>
                 </div>
             </div>
 
-
-        </div>
-
-
-    </div>
-
-
-
-    <!-- ========================================================
-         ========================================================
-                          PAGE
-         ========================================================
-         ======================================================== -->
-
-    <div class="home-page">
-
-
-
-        <!-- ====================================================
-             ====================================================
-                       PROFILE / WELCOME
-             ====================================================
-             ==================================================== -->
-
-        <section class="home-profile-card">
-
-
-
-            <!-- =================================================
-                 MII
-                 ================================================= -->
-
-            <div class="home-profile-mii-frame">
-
-
-                <img
-                    class="home-profile-mii"
-
-                    src="mii/miiOwner.png"
-
-                    alt="Makii"
-                >
-
-
+            <!-- Fixed game/community catalog: 10 entries, managed by the site owner. -->
+            <div class="maki-cf-home-headline maki-cf-home-headline-wiiu">
+                <h2>Communities</h2>
             </div>
+            <ul class="maki-cf-home-items" aria-label="Communities">
+                <li class="maki-cf-home-item maki-cf-game-community" data-community-id="general" role="button" tabindex="0" onclick="abrirMakiCommunity('general'); return false;" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault(); abrirMakiCommunity('general');}">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/COMMU WiiU v24/NintendoHomebrewLogo.png" alt="General"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">General</span><span class="maki-cf-home-item-text">Talk about anything, share ideas and meet other players.</span></div>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item maki-cf-game-community" data-community-id="mario-kart-8" role="button" tabindex="0" onclick="abrirMakiCommunity('mario-kart-8'); return false;" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault(); abrirMakiCommunity('mario-kart-8');}">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/COMMU WiiU v24/mariokakas8.jpg" alt="Mario Kart 8"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">Mario Kart 8</span><span class="maki-cf-home-item-text">Races, time trials, highlights and tournaments.</span></div>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item maki-cf-game-community" data-community-id="super-smash-bros" role="button" tabindex="0" onclick="abrirMakiCommunity('super-smash-bros'); return false;" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault(); abrirMakiCommunity('super-smash-bros');}">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/COMMU WiiU v24/SuperSmashBros .png" alt="Super Smash Bros."></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">Super Smash Bros.</span><span class="maki-cf-home-item-text">Fighters, battles, combos and match clips.</span></div>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item maki-cf-game-community" data-community-id="splatoon" role="button" tabindex="0" onclick="abrirMakiCommunity('splatoon'); return false;" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault(); abrirMakiCommunity('splatoon');}">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/COMMU WiiU v24/splatoon_icon.png" alt="Splatoon"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">Splatoon</span><span class="maki-cf-home-item-text">Share battles, gear, art and your freshest moments.</span></div>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item maki-cf-game-community" data-community-id="minecraft" role="button" tabindex="0" onclick="abrirMakiCommunity('minecraft'); return false;" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault(); abrirMakiCommunity('minecraft');}">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/COMMU WiiU v24/minecraft.png" alt="Minecraft"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">Minecraft</span><span class="maki-cf-home-item-text">Worlds, builds, survival stories and creations.</span></div>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item maki-cf-game-community" data-community-id="super-mario-3d-world" role="button" tabindex="0" onclick="abrirMakiCommunity('super-mario-3d-world'); return false;" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault(); abrirMakiCommunity('super-mario-3d-world');}">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/COMMU WiiU v24/mario 3d word.png" alt="Super Mario 3D World"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">Super Mario 3D World</span><span class="maki-cf-home-item-text">Levels, secrets, multiplayer and screenshots.</span></div>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item maki-cf-game-community" data-community-id="super-mario-maker" role="button" tabindex="0" onclick="abrirMakiCommunity('super-mario-maker'); return false;" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault(); abrirMakiCommunity('super-mario-maker');}">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/COMMU WiiU v24/super_Mario_maker.png" alt="Super Mario Maker"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">Super Mario Maker</span><span class="maki-cf-home-item-text">Course IDs, level ideas and creative challenges.</span></div>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item maki-cf-game-community" data-community-id="wii-party-u" role="button" tabindex="0" onclick="abrirMakiCommunity('wii-party-u'); return false;" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault(); abrirMakiCommunity('wii-party-u');}">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/COMMU WiiU v24/WiiPartyU.png" alt="Wii Party U"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">Wii Party U</span><span class="maki-cf-home-item-text">Minigames, funny moments and party sessions.</span></div>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item maki-cf-game-community" data-community-id="yoshis-woolly-world" role="button" tabindex="0" onclick="abrirMakiCommunity('yoshis-woolly-world'); return false;" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault(); abrirMakiCommunity('yoshis-woolly-world');}">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/COMMU WiiU v24/YoshiWollyWord.png" alt="Yoshi's Woolly World"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">Yoshi's Woolly World</span><span class="maki-cf-home-item-text">Adventures, collectibles and handmade-looking worlds.</span></div>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item maki-cf-game-community" data-community-id="warioware" role="button" tabindex="0" onclick="abrirMakiCommunity('warioware'); return false;" onkeydown="if(event.key === 'Enter' || event.key === ' '){event.preventDefault(); abrirMakiCommunity('warioware');}">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/COMMU WiiU v24/wario ware.png" alt="WarioWare"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">WarioWare</span><span class="maki-cf-home-item-text">Microgames, high scores and chaotic fun.</span></div>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+            </ul>
 
-
-
-            <!-- =================================================
-                 INFO
-                 ================================================= -->
-
-            <div class="home-profile-info">
-
-
-                <span class="home-profile-name">
-                    Makii
-                </span>
-
-
-                <span class="home-profile-pnid">
-                    YosMakii99_PN
-                </span>
-
-
-                <p class="home-profile-description">
-                    This is my website about myself... here you can
-                    see everything about me, my hobbies, my projects and more.
-                </p>
-
-
+            <!-- Creator information is intentionally secondary to the game catalog. -->
+            <div class="maki-cf-home-headline maki-cf-home-headline-special maki-cf-about-heading">
+                <h2>About makii</h2>
             </div>
-
-
-
-            <!-- =================================================
-                 WELCOME
-                 ================================================= -->
-
-            <div class="home-profile-status">
-                WELCOME!
-            </div>
-
-
-        </section>
-
-
-
-        <!-- ====================================================
-             ====================================================
-                         COMMUNITIES
-             ====================================================
-             ==================================================== -->
-
-        <div class="home-section-header">
-            Communities
+            <ul class="maki-cf-home-items maki-cf-about-items" aria-label="About makii">
+                <li class="maki-cf-home-item">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/games/wii-u-logo-png_seeklogo-312570.png" alt="About me"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">About me</span><span class="maki-cf-home-item-text">A little introduction, interests and random things.</span></div>
+                    <button type="button" class="maki-cf-home-hitarea" aria-label="Open About me" onclick="conmutarPortal(3, 'global-menu-community'); return false;"></button>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/games/174095.png" alt="About my projects"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">About my projects</span><span class="maki-cf-home-item-text">Wii U projects, experiments and revival plans.</span></div>
+                    <button type="button" class="maki-cf-home-hitarea" aria-label="Open About my projects" onclick="conmutarPortal(2, 'global-menu-community'); return false;"></button>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon" src="img/games/wii-u-logo-png_seeklogo-312570.png" alt="General"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">General</span><span class="maki-cf-home-item-text">General conversations and things related to Makii.</span></div>
+                    <button type="button" class="maki-cf-home-hitarea" aria-label="Open General" onclick="abrirMakiCommunity('general'); return false;"></button>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon maki-cf-home-icon-mii" src="mii/miiOwner.png" alt="Networks"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">Networks</span><span class="maki-cf-home-item-text">Gaming IDs, profiles and friend codes.</span></div>
+                    <button type="button" class="maki-cf-home-hitarea" aria-label="Open Networks" onclick="conmutarPortal(4, 'global-menu-community'); return false;"></button>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+                <li class="maki-cf-home-item">
+                    <span class="maki-cf-home-icon-container"><img class="maki-cf-home-icon maki-cf-home-icon-mii" src="mii/miiOwner.png" alt="Mii Clicker"></span>
+                    <div class="maki-cf-home-item-body"><span class="maki-cf-home-item-title">Mii Clicker</span><span class="maki-cf-home-item-text">Click your Mii and compete in the global online ranking.</span></div>
+                    <button type="button" class="maki-cf-home-hitarea" aria-label="Open Mii Clicker" onclick="abrirMiiClicker(); return false;"></button>
+                    <span class="maki-cf-home-arrow" aria-hidden="true">›</span>
+                </li>
+            </ul>
         </div>
 
-
-
-        <!-- ====================================================
-             LISTA PRINCIPAL
-             ==================================================== -->
-
-        <div class="home-community-list">
-
-
-
-            <!-- =================================================
-                 MY FAVORITE GAMES
-                 ================================================= -->
-
-            
-
-
-
-            <!-- =================================================
-                 ABOUT MY PROJECTS
-                 ================================================= -->
-
-            <button
-                type="button"
-
-                class="
-                    home-community
-                    community-projects
-                "
-
-                onclick="
-                    conmutarPortal(
-                        2,
-                        'global-menu-community'
-                    )
-                "
-            >
-
-
-                <div class="home-community-icon">
-
-
-                    <img
-                        src="img/games/174095.png"
-
-                        alt="About my projects"
-                    >
-
-
-                </div>
-
-
-
-                <div class="home-community-info">
-
-
-                    <span class="home-community-title">
-                        About my projects
-                    </span>
-
-
-                    <span class="home-community-description">
-                        Experiments, websites and things
-                        I've been building.
-                    </span>
-
-
-                </div>
-
-
-
-                <span class="home-community-arrow">
-                    ›
-                </span>
-
-
-            </button>
-
-
-
-            <!-- =================================================
-                 ABOUT ME — RESTORED COMMUNITY
-                 ================================================= -->
-
-            <button
-                type="button"
-                class="
-                    home-community
-                    community-about
-                "
-                onclick="
-                    conmutarPortal(
-                        3,
-                        'global-menu-community'
-                    )
-                "
-            >
-                <div class="home-community-icon">
-                    <img
-                        class="contain"
-                        src="img/games/wii-u-logo-png_seeklogo-312570.png"
-                        alt="About Me"
-                    >
-                </div>
-
-                <div class="home-community-info">
-                    <span class="home-community-title">
-                        About Me
-                    </span>
-
-                    <span class="home-community-description">
-                        More information about me, my interests
-                        and some random stuff.
-                    </span>
-                </div>
-
-                <span class="home-community-arrow">
-                    ›
-                </span>
-            </button>
-
-
-
-            <!-- =================================================
-                 GENERAL CHAT
-                 ================================================= -->
-
-            <button
-                type="button"
-
-                class="
-                    home-community
-                    community-general
-                "
-
-                onclick="
-                    conmutarPortal(
-                        7,
-                        'global-menu-community'
-                    )
-                "
-            >
-
-
-                <div class="home-community-icon">
-
-
-                    <img
-                        class="contain"
-
-                        src="img/games/wii-u-logo-png_seeklogo-312570.png"
-
-                        alt="General Chat"
-                    >
-
-
-                </div>
-
-
-
-                <div class="home-community-info">
-
-
-                    <span class="home-community-title">
-                        General Chat
-                    </span>
-
-
-                    <span class="home-community-description">
-                        Posts, conversations and general stuff.
-                    </span>
-
-
-                </div>
-
-
-
-                <span class="home-community-arrow">
-                    ›
-                </span>
-
-
-            </button>
-
-        </div>
-
-
-
-
-
-
-
-            <!-- WII U COMMUNITIES — same card style as About Me / General Chat -->
-            <!-- Game icons: place the corresponding PNG files in "img/COMMU WiiU v24/". The img src paths below are preconfigured. -->
-            
-            
-
-
-
-
-
-        <!-- ====================================================
-             ====================================================
-                           MORE
-             ====================================================
-             ==================================================== -->
-
-        <div class="home-more-separator">
-
-            <span>
-                More
-            </span>
-
-        </div>
-
-
-
-        <!-- ====================================================
-             MORE LIST
-             ==================================================== -->
-
-        <div class="home-community-list">
-
-
-
-            <!-- =================================================
-                 NETWORKS
-                 ================================================= -->
-
-            <button
-                type="button"
-
-                class="
-                    home-community
-                    community-networks
-                "
-
-                onclick="
-                    conmutarPortal(
-                        4,
-                        'global-menu-community'
-                    )
-                "
-            >
-
-
-                <div class="home-community-icon">
-
-
-                    <img
-                        src="mii/miiOwner.png"
-
-                        alt="Networks"
-                    >
-
-
-                </div>
-
-
-
-                <div class="home-community-info">
-
-
-                    <span class="home-community-title">
-                        Networks
-                    </span>
-
-
-                    <span class="home-community-description">
-                        My gaming IDs, profiles and friend codes.
-                    </span>
-
-
-                </div>
-
-
-
-                <span class="home-community-arrow">
-                    ›
-                </span>
-
-
-            </button>
-
-
-
-            <!-- =================================================
-                 MII CLICKER
-                 ================================================= -->
-
-<button class="home-community community-clicker" onclick="abrirMiiClicker()" type="button">
-<div class="home-community-icon">
-<img alt="Mii Clicker" src="mii/miiOwner.png"/>
-</div>
-<div class="home-community-info">
-<span class="home-community-title">
-                        Mii Clicker
-                    </span>
-<span class="home-community-description">
-                        Click your Mii and compete in the
-                        global online ranking.
-                    </span>
-</div>
-<span class="home-community-arrow">
-                    ›
-                </span>
-</button>
-
-            
-
-
-
-        </div>
-
-
-
-        <!-- ====================================================
-             ====================================================
-                           FOOTER
-             ====================================================
-             ==================================================== -->
-
-        <div class="home-footer-info">
-            Welcome to my personal Wii U / Miiverse-inspired portal.
-        </div>
-
-
-
-    </div>
-
-
+    </main>
 </div>
 
 <!-- CSS EXTRAÍDO A index.css — bloque 04 -->
@@ -637,11 +324,21 @@
 
                     <section class="verified-store-product-details" aria-label="Badge details">
                         <div class="verified-store-product-heading">
-                            <span class="verified-store-product-badge" aria-hidden="true">
-                                <svg viewBox="0 0 48 48" focusable="false">
-                                    <circle cx="24" cy="24" r="21" />
-                                    <path d="M13.5 24.5 20.5 31 34.5 16.5" />
-                                </svg>
+                            <span class="verified-store-product-badge" role="img" aria-label="Preview of your Mii with the verified badge">
+                                <img
+                                    id="verified-store-product-mii-preview"
+                                    class="verified-store-product-mii"
+                                    src="img/games/Dummy_mii_user.png"
+                                    alt=""
+                                    draggable="false"
+                                >
+                                <img
+                                    class="verified-store-product-overlay-badge"
+                                    src="img/official-user.png"
+                                    alt=""
+                                    aria-hidden="true"
+                                    draggable="false"
+                                >
                             </span>
                             <div>
                                 <span class="verified-store-product-eyebrow">PROFILE ITEM</span>
@@ -737,9 +434,6 @@
                 Mii Clicker
             </h1>
 <div class="mii-clicker-topbar-actions">
-    <div id="mii-clicker-status" aria-live="polite">
-        CONNECTING...
-    </div>
     <button
         id="mii-clicker-open-ranking"
         class="mii-clicker-view-ranking-button"
@@ -747,7 +441,7 @@
         aria-controls="vista-weekly-mii-clickers"
         title="Open the full weekly ranking"
     >
-        <span class="mii-clicker-ranking-miiverse-icon" aria-hidden="true">s</span>
+        <span class="mii-clicker-ranking-miiverse-icon" aria-hidden="true">c</span>
         <span class="mii-clicker-ranking-button-label">View Full Ranking</span>
     </button>
 </div>
@@ -757,6 +451,37 @@
          CONTENIDO
          ======================================================== -->
 <div class="mii-clicker-page">
+<!-- ====================================================
+             WEEKLY CHAMPION SPOTLIGHT
+             ==================================================== -->
+<section class="mii-clicker-champion" id="mii-clicker-weekly-champion" aria-live="polite" aria-labelledby="mii-clicker-champion-title">
+    <div class="mii-clicker-champion-kicker">
+        <span class="mii-clicker-champion-crown" aria-hidden="true">★</span>
+        Weekly Champion
+        <span class="mii-clicker-champion-section-tag">MII CLICKER</span>
+    </div>
+    <div class="mii-clicker-champion-content">
+        <div class="mii-clicker-champion-mii" id="mii-clicker-champion-mii" aria-label="Weekly champion Mii">
+            <img src="img/games/Dummy_mii_user.png" alt="" aria-hidden="true">
+        </div>
+        <div class="mii-clicker-champion-info">
+            <div class="mii-clicker-champion-week" id="mii-clicker-champion-week">LAST WEEK</div>
+            <h2 id="mii-clicker-champion-title">Waiting for the first champion</h2>
+            <div class="mii-clicker-champion-score" id="mii-clicker-champion-score">The previous week's winner will appear here.</div>
+            <p class="mii-clicker-champion-message" id="mii-clicker-champion-message">The weekly champion can leave a message here.</p>
+            <div class="mii-clicker-champion-editor" id="mii-clicker-champion-editor" hidden>
+                <label for="mii-clicker-champion-message-input">Write a message for the community</label>
+                <textarea id="mii-clicker-champion-message-input" maxlength="160" rows="2" placeholder="What would you like to say?"></textarea>
+                <div class="mii-clicker-champion-editor-footer">
+                    <span id="mii-clicker-champion-message-count">0 / 160</span>
+                    <button id="mii-clicker-champion-save" type="button">Post</button>
+                </div>
+                <div class="mii-clicker-champion-save-status" id="mii-clicker-champion-save-status" role="status" aria-live="polite"></div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <!-- ====================================================
              RANKING ONLINE
              ==================================================== -->
@@ -779,7 +504,8 @@
 <div class="mii-clicker-place-avatar">
 </div>
 <span class="mii-clicker-place-pnid">
-                        ---
+                        <strong class="mii-clicker-place-name">dummy</strong>
+                        <small class="mii-clicker-place-identity"></small>
                     </span>
 <span class="mii-clicker-place-score">
                         0 clicks
@@ -795,7 +521,8 @@
 <div class="mii-clicker-place-avatar">
 </div>
 <span class="mii-clicker-place-pnid">
-                        ---
+                        <strong class="mii-clicker-place-name">dummy</strong>
+                        <small class="mii-clicker-place-identity"></small>
                     </span>
 <span class="mii-clicker-place-score">
                         0 clicks
@@ -811,7 +538,8 @@
 <div class="mii-clicker-place-avatar">
 </div>
 <span class="mii-clicker-place-pnid">
-                        ---
+                        <strong class="mii-clicker-place-name">dummy</strong>
+                        <small class="mii-clicker-place-identity"></small>
                     </span>
 <span class="mii-clicker-place-score">
                         0 clicks
@@ -962,7 +690,8 @@
                 <article class="weekly-ranking-podium-place first" id="weekly-ranking-podium-1">
                     <span class="weekly-ranking-podium-medal">1st place</span>
                     <div class="weekly-ranking-podium-avatar" aria-label="First place Mii"></div>
-                    <strong class="weekly-ranking-podium-name">---</strong>
+                    <strong class="weekly-ranking-podium-name">dummy</strong>
+                    <span class="weekly-ranking-podium-identity"></span>
                     <span class="weekly-ranking-podium-score">0 clicks</span>
                     <span class="weekly-ranking-podium-congrats">WEEKLY CHAMPION</span>
                 </article>
@@ -970,7 +699,8 @@
                 <article class="weekly-ranking-podium-place second" id="weekly-ranking-podium-2">
                     <span class="weekly-ranking-podium-medal">2nd place</span>
                     <div class="weekly-ranking-podium-avatar" aria-label="Second place Mii"></div>
-                    <strong class="weekly-ranking-podium-name">---</strong>
+                    <strong class="weekly-ranking-podium-name">dummy</strong>
+                    <span class="weekly-ranking-podium-identity"></span>
                     <span class="weekly-ranking-podium-score">0 clicks</span>
                     <span class="weekly-ranking-podium-congrats">GREAT WORK!</span>
                 </article>
@@ -978,7 +708,8 @@
                 <article class="weekly-ranking-podium-place third" id="weekly-ranking-podium-3">
                     <span class="weekly-ranking-podium-medal">3rd place</span>
                     <div class="weekly-ranking-podium-avatar" aria-label="Third place Mii"></div>
-                    <strong class="weekly-ranking-podium-name">---</strong>
+                    <strong class="weekly-ranking-podium-name">dummy</strong>
+                    <span class="weekly-ranking-podium-identity"></span>
                     <span class="weekly-ranking-podium-score">0 clicks</span>
                     <span class="weekly-ranking-podium-congrats">WELL PLAYED!</span>
                 </article>
@@ -1022,179 +753,107 @@
 
 <div
     id="vista-proyectos"
-    style="
-        display:none;
-        position:relative;
-        z-index:1;
-    "
+    style="display:none; position:relative; z-index:1;"
 >
+    <!-- Se conserva el encabezado azul original de la sección. -->
     <div class="projects-clicker-style-topbar">
         <div class="projects-clicker-style-topbar-inner">
             <h1>About my projects</h1>
-
-            <div class="projects-clicker-style-badge">
-                PROJECTS
-            </div>
+            <div class="projects-clicker-style-badge">PROJECTS</div>
         </div>
     </div>
 
-    <main class="maki-community-feed">
-        <section class="maki-community-hero">
-            <div class="maki-projects-hero-banner">
-                <img
-                    src="img/games/174095.png"
-                    alt=""
-                >
-            </div>
-
-            <div class="maki-community-hero-card">
-                <div class="maki-community-hero-icon">
-                    <img
-                        src="img/games/174095.png"
-                        alt=""
-                    >
-                </div>
-
-                <div class="maki-community-hero-copy">
-                    <span class="maki-community-hero-title">
-                        About my projects
-                    </span>
-
-                    <span class="maki-community-hero-subtitle">
-                        Experiments, websites and things I've been building.
-                    </span>
-                </div>
-
-                <span class="maki-community-hero-status">
-                    PROJECT LOG
-                </span>
-            </div>
-        </section>
-
-        <div class="maki-feed-heading">
-            PROJECT POSTS
+    <main class="lumia-projects-page">
+        <div class="lumia-project-label lumia-label-wut">
+            <span>01</span>
+            <div><strong>WUT / COFFEVERSE UI</strong><small>WII U SOCIAL REVIVAL</small></div>
+            <i></i>
         </div>
 
+        <section class="lumia-ad-grid lumia-wut-grid" aria-label="WUT and Coffeverse project announcements">
+            <figure class="lumia-ad lumia-wut-main">
+                <img src="img/projects/wut-community-browser.jpg" alt="Coffeverse community browser interface">
+                <figcaption class="lumia-ad-copy">
+                    <span>WII U · PROJECT IN DEVELOPMENT</span>
+                    <h2>WUT / Coffeverse UI</h2>
+                    <p>A Miiverse-inspired social experience being rebuilt for the original Wii U. WUT is designed around real console hardware, not just a desktop recreation.</p>
+                    <p class="lumia-ad-highlight">Mii rendering already retrieves the Mii directly from the console.</p>
+                </figcaption>
+                <span class="lumia-ad-index">WUT — 01</span>
+            </figure>
 
-        <!-- LOST MIIVERSE PROTOTYPE PROJECT -->
-        <article class="maki-retro-post">
-            <div class="maki-retro-avatar">
-                <img src="mii/miiOwner.png" alt="Makii">
-            </div>
+            <figure class="lumia-ad lumia-wut-portal">
+                <img src="img/projects/wut-special-communities.jpg" alt="Coffeverse special communities screen">
+                <figcaption class="lumia-ad-copy">
+                    <span>THE PORTAL</span>
+                    <h3>Communities and services</h3>
+                    <p>Keep refining the portal, navigation and community spaces.</p>
+                </figcaption>
+            </figure>
 
-            <div class="maki-retro-pointer"></div>
+            <figure class="lumia-ad lumia-wut-social">
+                <img src="img/projects/wut-community-post.jpg" alt="Coffeverse community post screen">
+                <figcaption class="lumia-ad-copy">
+                    <span>WHAT COMES NEXT</span>
+                    <h3>More of the social experience</h3>
+                    <p>Polish posts, profiles and the activity feed while keeping the older Wii U browser in mind.</p>
+                </figcaption>
+            </figure>
+        </section>
 
-            <div class="maki-retro-bubble">
-                <header class="maki-retro-post-header">
-                    <div class="maki-retro-post-author">
-                        <strong>Makii</strong>
-                        <span class="maki-retro-post-community">
-                            Project log · Miiverse prototype recreation
-                        </span>
-                    </div>
+        <div class="lumia-project-note lumia-wut-note">
+            <span>OUR DIRECTION</span>
+            <p>Continue improving the core Miiverse-like experience, strengthen its social features, and keep testing compatibility on actual Wii U hardware.</p>
+        </div>
 
-                    <time class="maki-retro-post-date">
-                        2024
-                    </time>
-                </header>
+        <div class="lumia-project-divider"></div>
 
-                <div class="maki-retro-post-body">
-                    <div class="maki-retro-project-chip">
-                        <img
-                            src="img/games/wii-u-logo-png_seeklogo-312570.png"
-                            alt=""
-                        >
-                        <span>Lost Miiverse / Wii U research</span>
-                    </div>
+        <div class="lumia-project-label lumia-label-demae">
+            <span>02</span>
+            <div><strong>DEMAE-CAN</strong><small>A POSSIBLE REVIVAL — NOT CONFIRMED</small></div>
+            <i></i>
+        </div>
 
-                    <p>
-                        "Back in 2024, I set out on what was perhaps my most ambitious technical project: attempting to recreate the Miiverse prototype originally presented by Satoru Iwata at E3. This was an immense challenge, as I had to hunt down rare, obscure materials across the internet. I spent weeks analyzing old screenshots, using logic and deduction to try and reverse-engineer features that were never officially released and whose functionality remained a mystery.
-                    </p>
+        <section class="lumia-ad-grid lumia-demae-grid" aria-label="Demae-can possible revival announcements">
+            <figure class="lumia-ad lumia-demae-main">
+                <img src="img/projects/demae-can-service-screen.jpg" alt="Original Demae-can food delivery service screen">
+                <figcaption class="lumia-ad-copy">
+                    <span>AN IDEA TO EXPLORE · NOT A COMMITMENT</span>
+                    <h2>What if Demae-can worked again?</h2>
+                    <p>The idea would be to investigate the original Wii U application and see whether its service could ever be made usable again.</p>
+                    <p class="lumia-ad-highlight">A possible revival only. Nothing has been confirmed.</p>
+                </figcaption>
+                <span class="lumia-ad-index">DEMAE-CAN — 02</span>
+            </figure>
 
-                    <p>
-                        I was dedicated to this for two months, working tirelessly to build a functional 'WUBH' environment that would allow others to experience this lost vision. I was only about a month and a half away from releasing the first public prototype. Unfortunately, disaster struck when my PC suffered a fatal system crash—the dreaded blue screen of death. I was forced to format my drive, losing not only the code but all the rare photographs and research materials I had gathered. The sheer exhaustion and frustration of losing two months of intense work without a proper backup was devastating. I ultimately decided to abandon the project, but the experience gave me a deep, unparalleled look into the Miiverse architecture that I'll never forget."
-                    </p>
-                </div>
+            <figure class="lumia-ad lumia-demae-app">
+                <img src="img/projects/demae-can-wiiu-app-screen.jpg" alt="Original Demae-can Wii U application screen">
+                <figcaption class="lumia-ad-copy">
+                    <span>FIRST: INVESTIGATE</span>
+                    <h3>Understand the original app</h3>
+                    <p>Inspect its files, screens and online requests.</p>
+                </figcaption>
+            </figure>
 
-                <footer class="maki-retro-post-footer">
-                    <button
-                        type="button"
-                        class="maki-page-yeah"
-                        data-page-post="project-miiverse-prototype-2024"
-                        onclick="togglePageYeah('project-miiverse-prototype-2024')"
-                    >
-                        <span class="maki-yeah-icon">E</span>
-                        <span>Yeah!</span>
-                    </button>
+            <figure class="lumia-ad lumia-demae-concept">
+                <img src="img/projects/demae-can-revival-concept.jpg" alt="Demae-can original app and service concept collage">
+                <figcaption class="lumia-ad-copy">
+                    <span>THEN: TEST FEASIBILITY</span>
+                    <h3>A small, safe prototype</h3>
+                    <p>Try a test backend with sample data, then evaluate Japan-specific service requirements. No real orders.</p>
+                </figcaption>
+            </figure>
+        </section>
 
-                    <span
-                        class="maki-page-yeah-count maki-retro-count"
-                        data-page-yeah-count="project-miiverse-prototype-2024"
-                    >0</span>
-                </footer>
-            </div>
-        </article>
+        <div class="lumia-project-note lumia-demae-note">
+            <span>IMPORTANT</span>
+            <p>Demae-can is only a possible revival idea at this stage. Whether it can happen depends on what we discover about the original app and the external services it relies on.</p>
+        </div>
 
-
-        <!-- MODDING JOURNEY -->
-        <article class="maki-retro-post">
-            <div class="maki-retro-avatar">
-                <img src="mii/miiOwner.png" alt="Makii">
-            </div>
-
-            <div class="maki-retro-pointer"></div>
-
-            <div class="maki-retro-bubble">
-                <header class="maki-retro-post-header">
-                    <div class="maki-retro-post-author">
-                        <strong>Makii</strong>
-                        <span class="maki-retro-post-community">
-                            Project log · Wii U modding
-                        </span>
-                    </div>
-
-                    <time class="maki-retro-post-date">
-                        Since 2023
-                    </time>
-                </header>
-
-                <div class="maki-retro-post-body">
-                    <div class="maki-retro-project-chip">
-                        <img
-                            src="img/games/wii-u-logo-png_seeklogo-312570.png"
-                            alt=""
-                        >
-                        <span>Wii U modding / Mario Kart 8</span>
-                    </div>
-
-                    <p>
-                        My journey into modding began in 2023, and it has been a steady progression of learning and experimentation. What started as simple modifications quickly evolved into more complex and fun cosmetic projects. Over time, I managed to dominate the internal file logic of Wii U games, which allowed me to start creating much more advanced and professional-grade mods.
-                    </p>
-
-                    <p>
-                        The process of understanding how these games handle assets, textures, and logic has been incredibly rewarding. Currently, I am working on a custom, comprehensive pack for Mario Kart 8 Deluxe. This project is a collection of my favorite personal mods—things that are tailored specifically to my taste and playstyle. It’s a great feeling to take a game I love and completely customize it to be 'mine.' I’m really enjoying this creative freedom, and I look forward to continuing to push what is possible within the game's engine.
-                    </p>
-                </div>
-
-                <footer class="maki-retro-post-footer">
-                    <button
-                        type="button"
-                        class="maki-page-yeah"
-                        data-page-post="project-wiiu-modding-2023"
-                        onclick="togglePageYeah('project-wiiu-modding-2023')"
-                    >
-                        <span class="maki-yeah-icon">E</span>
-                        <span>Yeah!</span>
-                    </button>
-
-                    <span
-                        class="maki-page-yeah-count maki-retro-count"
-                        data-page-yeah-count="project-wiiu-modding-2023"
-                    >0</span>
-                </footer>
-            </div>
-        </article>
-
+        <footer class="lumia-project-footer">
+            <span>MAKI'S BIO</span>
+            <span>PERSONAL PROJECTS <b>·</b> WII U</span>
+        </footer>
     </main>
 </div>
 
@@ -1402,14 +1061,10 @@
         <div class="chat-clicker-style-topbar-inner">
 
 
-            <h1>
-                General Chat
-            </h1>
+            <h1 id="maki-community-page-title">General</h1>
 
 
-            <div class="chat-clicker-style-badge">
-                GENERAL CHAT
-            </div>
+            <div id="maki-community-page-badge" class="chat-clicker-style-badge">GENERAL COMMUNITY</div>
 
 
         </div>
@@ -1423,13 +1078,13 @@
          ======================================================== -->
     
     <div style="position: relative; width: 95.90%; margin-left: 108px; margin-top: 0px;">
-        <img src="img/DummyLaunchBG.png" style="width: 101%; height: 230px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: block;">
+        <img id="maki-community-banner-image" src="img/DummyLaunchBG.png" alt="" style="width: 101%; height: 230px; object-fit: cover; border-radius: 12px; box-shadow: 0 4px 12px rgba(0,0,0,0.08); display: block;">
 
         <div style="position: absolute; bottom: -30px; right: 0%; width: 100%; height: 90px; background-color: rgb(255, 255, 255); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); border-radius: 14px; border: 1px solid rgba(0, 0, 0, 0.12); box-shadow: 0 6px 16px rgba(0,0,0,0.12); display: flex; align-items: center; padding: 0 20px; box-sizing: border-box; font-family: 'MiiverseFont', sans-serif; z-index: 5;">
-            <div style="width: 72px; height: 72px; background-image: url('img/games/wii-u-logo-png_seeklogo-312570.png'); background-size: cover; background-position: center; border-radius: 14px; border: 2px solid #ffffff; flex-shrink: 0; box-shadow: 0 4px 8px rgba(0,0,0,0.15); margin-top: -35px; z-index: 6;"></div>
+            <div id="maki-community-hero-icon" style="width: 72px; height: 72px; background-image: url('img/COMMU WiiU v24/NintendoHomebrewLogo.png'); background-size: cover; background-position: center; border-radius: 14px; border: 2px solid #ffffff; flex-shrink: 0; box-shadow: 0 4px 8px rgba(0,0,0,0.15); margin-top: -35px; z-index: 6;"></div>
             <div style="margin-left: 18px; display: flex; flex-direction: column; gap: 1px; flex-grow: 1;">
-                <span style="font-size: 21px; font-weight: bold; color: #1f2937;">General Chat</span>
-                <span style="font-size: 13px; color: #555555; line-height: 1.3; max-width: 80%;">Welcome to my personal section!</span>
+                <span id="maki-community-hero-name" style="font-size: 21px; font-weight: bold; color: #1f2937;">General</span>
+                <span id="maki-community-hero-description" style="font-size: 13px; color: #555555; line-height: 1.3; max-width: 80%;">Talk about anything, share ideas and meet other players.</span>
             </div>
         </div>
     </div>
@@ -1519,6 +1174,7 @@
 
 
                         <img
+                            id="maki-post-community-logo"
                             class="miiverse-post-community-logo"
 
                             src="/img/games/wii-u-logo-png_seeklogo-312570.png"
@@ -1528,9 +1184,10 @@
 
 
                         <span
+                            id="maki-post-community-name"
                             class="miiverse-post-community-name"
                         >
-                            General Chat
+                            General
                         </span>
 
 
@@ -2012,7 +1669,7 @@
 
 <script type="module" src="js/04-miijs-loader.js"></script>
 
-<script src="js/05-post-composer-canvas.js"></script>
+<script src="js/05-post-composer-canvas.js?v=nnid-account-source-fix-20261130"></script>
 
 <!-- Agrega esta etiqueta en el <head> de tu documento para cargar la fuente de símbolos de Miiverse -->
 
@@ -2033,16 +1690,31 @@
  <!-- ================= SECCIÓN 5: VISTA USER PAGE ================= -->
 <div id="vista-userpage" style="display: none; position: relative; z-index: 1;  min-height: 100vh; padding-bottom: 40px;">
     
-    <!-- Barra superior verde Miiverse -->
-    <div style="background: linear-gradient(to bottom, #48d4ff 0%, #23bce9 42%, #119ed1 56%, #0784b6 100%); width: calc(100vw - 160px); box-sizing: border-box; margin-left: 110px; margin-top: -50px; padding: 12px 20px; border-bottom: 2px solid #08759f; box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);">
+    <!-- Barra superior de User Page: acción Profile Settings alineada a la derecha -->
+    <div class="userpage-topbar" style="background: linear-gradient(to bottom, #48d4ff 0%, #23bce9 42%, #119ed1 56%, #0784b6 100%); width: calc(100vw - 160px); box-sizing: border-box; margin-left: 110px; margin-top: -50px; padding: 12px 20px; border-bottom: 2px solid #08759f; box-shadow: inset 0 1px 0 rgba(255,255,255,0.4);">
         <h1 style="color: white; margin: 0; font-size: 20px; font-weight: bold; font-family: 'MiiverseFont', sans-serif; text-shadow: 0 1px 2px rgba(0,0,0,0.2);" id="profile-page-title">User Page</h1>
+        <button id="profile-settings-button" class="userpage-settings-button" type="button" onclick="openMakiUserSettings()" aria-label="Open Profile Settings">
+            <span class="userpage-settings-icon" aria-hidden="true">J</span>
+            <span class="userpage-settings-label">Profile Settings</span>
+        </button>
     </div>
 
     <!-- Contenedor principal de la interfaz -->
     <div style="width: 82%; margin-left: 140px; margin-top: 25px; font-family: 'MiiverseFont', sans-serif;">
         
         <!-- Tarjeta de perfil superior -->
-        <div style="background: #ffffff; border: 1px solid #d0cce1; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: relative;">
+        <div id="maki-profile-summary-card" class="maki-profile-summary-card" style="background: #ffffff; border: 1px solid #d0cce1; border-radius: 8px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); position: relative;">
+            <!-- CF_Miiverse Profile Memo / Favorite Post: the user can feature one of their own image posts here. -->
+            <div id="maki-profile-memo" class="maki-user-profile-memo-container no-profile-memo" aria-label="Profile Memo">
+                <span class="maki-profile-memo-placeholder">Your profile banner can be displayed here.</span>
+            </div>
+            <input
+                id="maki-profile-banner-file"
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+                aria-label="Choose a profile banner image"
+            >
             
             <!-- Encabezado con Mii, Nombre y Botón de Ajustes -->
             <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 15px;">
@@ -2064,11 +1736,21 @@
 
                 
 
-                <!-- Botón Profile Settings estilo Wii U -->
-                <button id="profile-settings-button" type="button" onclick="openMakiUserSettings()" style="background: #eef2f5; border: 1px solid #ccd1d9; color: #444; padding: 8px 15px; border-radius: 6px; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; align-items: center; gap: 6px;">
-                    <span style="color: #078fbe; font-size: 15px;">✎</span> Profile Settings
-                </button>
+                
             </div>
+
+            <!-- Secondary identity: a PNID account may display its linked NNID Mii separately. -->
+            <section id="maki-linked-nnid-panel" class="maki-linked-nnid-panel" hidden aria-label="Linked Nintendo Network ID">
+                <div class="maki-linked-nnid-avatar-frame">
+                    <img id="maki-linked-nnid-mii" src="img/games/Dummy_mii_user.png" alt="Linked NNID Mii">
+                </div>
+                <div class="maki-linked-nnid-details">
+                    <span class="maki-linked-nnid-eyebrow">LINKED NINTENDO NETWORK ID</span>
+                    <strong id="maki-linked-nnid-name">Loading Mii name…</strong>
+                    <span id="maki-linked-nnid-id">NNID: ---</span>
+                    <span class="maki-linked-nnid-note">Separate linked identity · historical Mii archive</span>
+                </div>
+            </section>
 
             <!-- Descripción / Estado del usuario -->
             <div id="profile-bio" style="font-size: 14px; color: #444; line-height: 1.4; margin-bottom: 20px; min-height: 20px;">
@@ -2154,14 +1836,7 @@
                         <button type="button" id="maki-profile-comment-save" class="maki-settings-save">Save</button>
                     </div>
                 </li>
-                <li class="maki-setting-favorite">
-                    <div class="maki-settings-copy">
-                        <p class="maki-settings-label">Favorite Post</p>
-                        <span class="maki-settings-note">You can set one of your own posts as your favorite when this feature becomes available.</span>
-                    </div>
-                    <button type="button" class="maki-settings-button" disabled>Not available</button>
-                </li>
-                <li data-setting="game_experience">
+<li data-setting="game_experience">
                     <p class="maki-settings-label">How would you describe your experience with games?</p>
                     <button type="button" class="maki-settings-button" data-open-setting="game_experience"><span data-setting-value="game_experience">Beginner</span></button>
                 </li>
@@ -2263,6 +1938,7 @@
             </div>
         </section>
     </div>
+
 </div>
 
 <!-- ============================================================
@@ -2310,9 +1986,6 @@
             </h1>
 
 
-            <div class="networks-topbar-badge">
-                CONNECTED ACCOUNTS
-            </div>
 
 
         </div>
@@ -3006,6 +2679,77 @@
 
 
 <!-- ============================================================
+     MAKI'S BIO — NEWS VIEW
+     ============================================================ -->
+<div id="vista-news" data-news-ui-version="cf-miiverse-tabs-post-20261128" style="display:none; position:relative; z-index:1; min-height:100vh; padding-bottom:40px;">
+    <div class="networks-topbar">
+        <div class="networks-topbar-inner">
+            <h1>News</h1>
+        </div>
+    </div>
+    <button id="maki-news-create-toggle" class="maki-news-floating-post" type="button" hidden aria-label="Post a News announcement">
+        <svg width="42" height="42" viewBox="0 0 24 24" fill="#69c200" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M3 4C3 2.89543 3.89543 2 5 2H19C20.1046 2 21 2.89543 21 4V15C21 16.1046 20.1046 17 19 17H7.5L3.5 21V17C3.1 16.7 3 16.4 3 16V4Z"/>
+        </svg>
+        <span>Post</span>
+    </button>
+            <section id="maki-news-detail-view" class="maki-news-detail-view" hidden aria-live="polite"></section>
+    <main class="maki-news-content">
+        <section id="maki-news-admin-panel" class="maki-news-admin-panel" hidden aria-label="News administration">
+            <div class="maki-news-admin-heading">
+                <div>
+                    <span class="maki-news-admin-kicker">ADMIN &amp; DEVELOPER TOOLS</span>
+                    <h2>News Control Center</h2>
+                    <p>Admins can publish global announcements. Developers can open the Post control but cannot publish.</p>
+                </div>
+            </div>
+            <p id="maki-news-role-notice" class="maki-news-role-notice" hidden aria-live="polite"></p>
+            <form id="maki-news-form" class="maki-news-form" hidden>
+                <label class="maki-news-field">
+                    <span>Title</span>
+                    <input id="maki-news-title-input" name="title" type="text" maxlength="90" required placeholder="A new update is here!">
+                </label>
+                <div class="maki-news-form-row">
+                    <label class="maki-news-field">
+                        <span>Category</span>
+                        <select id="maki-news-category-input" name="category" required>
+                            <option value="announcement">Announcement</option>
+                            <option value="update">Update</option>
+                            <option value="maintenance">Maintenance</option>
+                        </select>
+                    </label>
+                    <label class="maki-news-field maki-news-image-picker-field">
+                        <span>Attach image <small>(optional · Gallery / File Explorer)</small></span>
+                        <input id="maki-news-image-input" name="imageFile" type="file" accept="image/*">
+                        <small class="maki-news-image-help">PNG, JPG, WEBP or GIF · Maximum 5 MB</small>
+                        <div id="maki-news-image-preview-wrap" class="maki-news-image-preview-wrap" hidden>
+                            <img id="maki-news-image-preview" class="maki-news-image-preview" alt="News image preview">
+                            <span id="maki-news-image-file-name" class="maki-news-image-file-name">No image selected</span>
+                        </div>
+                    </label>
+                </div>
+                <label class="maki-news-field">
+                    <span>Message</span>
+                    <textarea id="maki-news-message-input" name="message" rows="5" maxlength="1800" required placeholder="Write the news or announcement..."></textarea>
+                </label>
+                <p id="maki-news-form-status" class="maki-news-form-status" role="status" aria-live="polite"></p>
+                <div class="maki-news-form-actions">
+                    <button id="maki-news-cancel" class="maki-news-cancel" type="button">Cancel</button>
+                    <button id="maki-news-publish" class="maki-news-publish" type="submit">Post</button>
+                </div>
+            </form>
+        </section>
+        <section id="maki-news-list" class="maki-news-list" aria-live="polite">
+            <div class="maki-news-empty">
+                <div class="maki-news-empty-title">News</div>
+                <p>Updates and announcements will appear here.</p>
+            </div>
+        </section>
+    </main>
+</div>
+
+
+<!-- ============================================================
      COPY SYSTEM
      ============================================================ -->
 
@@ -3016,15 +2760,15 @@
 
 
 <!-- ================= SCRIPT ÚNICO DE CONTROL DE NAVEGACIÓN ================= -->
-<script src="js/08-mii-clicker-navigation.js?v=weekly-podium-happy-2"></script>
-<script src="js/09-navigation.js?v=weekly-podium-happy-2"></script>
-<script src="js/10-sidebar-user-mii.js?v=pnid-mii-restore-1"></script>
+<script src="js/08-mii-clicker-navigation.js?v=weekly-podium-happy-2-nnid-mii-20261130"></script>
+<script src="js/09-navigation.js?v=weekly-podium-happy-2-nnid-mii-20261130"></script>
+<script src="js/23-communities.js?v=communities-live-nnid-mii-20261130"></script>
+<script src="js/10-sidebar-user-mii.js?v=nnid-account-source-fix-20261130"></script>
 
 <script src="js/11-legacy-user-stats.js"></script>
 
-<script src="js/12-post-modal-legacy.js"></script>
+<!-- Legacy 12-post-modal-legacy.js omitted: superseded by 05-post-composer-canvas.js -->
 
-<script src="js/13-official-user-badge.js"></script>
 </div>
 
 <!-- ============================================================
@@ -3095,7 +2839,7 @@
 <!-- CSS EXTRAÍDO A index.css — bloque 18 id=maki-public-profiles-style -->
 
 
-<script type="module" src="js/14-public-profiles.js?v=pnid-mii-restore-1"></script>
+<script type="module" src="js/14-public-profiles.js?v=linked-nnid-secondary-mii-20261130"></script>
 
 
 <!-- ============================================================
@@ -3150,10 +2894,11 @@
     </section>
 </div>
 
-<script type="module" src="js/15-public-chat.js"></script>
-<script type="module" src="js/02-mii-clicker-firebase.js?v=weekly-podium-happy-2"></script>
-<script type="module" src="js/20-nnid-mii-link.js?v=pnid-mii-restore-1"></script>
-<script type="module" src="js/21-user-settings.js?v=cf-profile-settings-miiverse-icon-2"></script>
+<script type="module" src="js/15-public-chat.js?v=daily-user-of-day-20261229"></script>
+<script type="module" src="js/02-mii-clicker-firebase.js?v=mii-clicker-identity-ranking-20261229"></script>
+<script type="module" src="js/20-nnid-mii-link.js?v=linked-nnid-secondary-mii-20261130"></script>
+<script type="module" src="js/21-user-settings.js?v=profile-banner-click-upload-repaired-20261129"></script>
+<script type="module" src="js/22-profile-banner-upload.js?v=profile-banner-click-upload-repaired-20261129"></script>
 
 
 
@@ -3200,7 +2945,7 @@
 
 
 
-    <script src="js/19-verified-store.js"></script>
+    <script src="js/19-verified-store.js?v=nnid-account-source-fix-20261130"></script>
 
 </body>
 </html>

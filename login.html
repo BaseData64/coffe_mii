@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Maki's Bio - Iniciar sesión</title>
+    <title>Makiiverse - Iniciar sesión</title>
 
     <script>
         window.makiAuthReady = new Promise(function(resolve) {
@@ -510,12 +510,521 @@
             }
         }
     </style>
+
+    <style id="cfWelcomeStyles">
+
+    /* ============================================================
+       CF_MII­VERSE FIRST-RUN WELCOME
+       Recreated from Cf_Miiverse/Static/css/portal-grp_offdevice.css
+       (.window, .welcome-window, #welcome-start, #welcome-guideline)
+       ============================================================ */
+    body.cf-welcome-active {
+        overflow-x: hidden;
+        min-height: 100vh;
+    }
+
+    body.cf-welcome-active > .topbar,
+    body.cf-welcome-active > .page {
+        display: none !important;
+    }
+
+    body.cf-auth-active #cfWelcomeIntro {
+        display: none !important;
+    }
+
+    .cf-welcome-shell {
+        box-sizing: border-box;
+        width: 100%;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px 16px 116px;
+    }
+
+    .cf-welcome-window {
+        display: flex;
+        flex-direction: column;
+        box-sizing: border-box;
+        width: min(1020px, calc(100vw - 32px));
+        min-height: 560px;
+        max-height: calc(100vh - 132px);
+        margin: 20px auto 24px;
+        overflow: hidden;
+        background:
+            url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAOCAYAAAAfSC3RAAAALklEQVQokWP8//9/GgMqmMVABGAiRtHg0Mj4//9/+tpItkYWAvI4o2o0OmihEQCLDgsTNSnc+gAAAABJRU5ErkJggg==") repeat 0 0,
+            linear-gradient(to bottom, #ffffff 0%, #ffffff 50%, #f0f0f0 100%);
+        border-radius: 30px;
+        box-shadow: 0 3px 15px rgba(0, 0, 0, .6);
+    }
+
+    .cf-welcome-title {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100px;
+        padding: 15px 24px 10px;
+        margin: 0;
+        border: 0;
+        background: transparent;
+        color: #00b8e6;
+        font-family: "MiiverseFont", "Helvetica Neue", Arial, sans-serif;
+        font-size: 32px;
+        font-weight: bold;
+        line-height: 1.2;
+        text-align: center;
+        text-shadow: none;
+    }
+
+    .cf-welcome-body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-sizing: border-box;
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 4px 42px 20px;
+    }
+
+    .cf-welcome-body-inner {
+        width: min(820px, 100%);
+        margin: 0 auto;
+        text-align: center;
+    }
+
+    .cf-welcome-slide {
+        display: none;
+        width: 100%;
+        animation: cfWelcomeSlideIn .18s ease-out;
+    }
+
+    .cf-welcome-slide.is-active {
+        display: block;
+    }
+
+    .cf-welcome-copy {
+        display: block;
+        max-width: 760px;
+        margin: 0 auto 22px;
+        color: #323232;
+        font-family: "MiiverseFont", "Helvetica Neue", Arial, sans-serif;
+        font-size: 18px;
+        line-height: 1.55;
+        text-align: center;
+    }
+
+    .cf-welcome-copy strong {
+        color: #008fbd;
+        font-weight: bold;
+    }
+
+    .cf-welcome-copy-secondary {
+        max-width: 720px;
+        margin-top: -6px;
+        font-size: 16px;
+    }
+
+    .cf-welcome-note {
+        max-width: 760px;
+        margin: 0 auto 20px;
+        padding: 12px 18px;
+        border-top: 2px dashed #d9d9d9;
+        border-bottom: 2px dashed #d9d9d9;
+        color: #6b6b6b;
+        font-family: "MiiverseFont", "Helvetica Neue", Arial, sans-serif;
+        font-size: 14px;
+        line-height: 1.5;
+        text-align: center;
+    }
+
+    .cf-welcome-art {
+        display: block;
+        width: auto;
+        max-width: 100%;
+        height: auto;
+        max-height: 278px;
+        object-fit: contain;
+        margin: 0 auto;
+    }
+
+    .cf-welcome-slide[data-slide="0"] .cf-welcome-art {
+        width: min(624px, 100%);
+        max-height: none;
+    }
+
+    .cf-welcome-art-compact {
+        max-width: min(373px, 100%);
+        max-height: 245px;
+    }
+
+    .cf-welcome-art-medium {
+        max-width: min(620px, 100%);
+        max-height: 245px;
+    }
+
+    .cf-welcome-step {
+        margin-top: 18px;
+        padding-top: 10px;
+        border-top: 2px dashed #dddddd;
+        color: #8b8b8b;
+        font-family: "MiiverseFont", "Helvetica Neue", Arial, sans-serif;
+        font-size: 12px;
+        letter-spacing: .08em;
+        text-align: center;
+    }
+
+    .cf-welcome-prev,
+    .cf-welcome-next {
+        position: fixed;
+        z-index: 1000;
+        bottom: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 100px;
+        border: 0;
+        cursor: pointer;
+        font-family: "MiiverseFont", "Helvetica Neue", Arial, sans-serif;
+        font-size: 24px;
+        line-height: 1.2;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, .6);
+        -webkit-box-shadow: 0 3px 10px rgba(0, 0, 0, .6);
+        transition: filter .12s ease, transform .12s ease;
+    }
+
+    .cf-welcome-prev:hover,
+    .cf-welcome-next:hover {
+        filter: brightness(1.04);
+    }
+
+    .cf-welcome-prev:active,
+    .cf-welcome-next:active {
+        transform: translateY(1px);
+    }
+
+    .cf-welcome-prev {
+        left: 0;
+        height: 100px;
+        min-height: 100px;
+        padding: 0 50px 0 80px;
+        border-radius: 0 80px 0 0;
+        color: #fff;
+        line-height: 100px;
+        background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAiCAQAAACUuxN0AAAB70lEQVR4AZWUJXQjURiFr6paeAtq/UnVVqW6IMsMqoFzRoaTZaZw4s0bG7Osl+dUjrfVtaP//dPQ0B+4n3vvuzccuHKPmcOkzF15gdzBKQwmhgjGJcIGe2zf8db5eLW+Wr+bgcGSXDfuZrre1UPdcdUX35Qv29SmhnNkihNcPzIbTtcrXy6+GUxcRyz6pu60aIB/wl0fWXUnyhPcxrKrLk+46+6JZSwkak6T/Bx6J7h+aAatmrOQwNPvDQrBNdGrh1tPv6P6u07hHPQmuH5gSk71N2qtGknsdyeMfVO6Z1qoqqpdJQGe2DflW24qABVVsSs0O9xS6KWsynaZZoMbCqO8V+/t9zQ9bCt48069s9/RdLCpEMxb9dZ+S5NhSyE8r9Vr+zWNhw0FOfPR0sUrkildzEchpvel7bwkmcPOuP+L+zA2zOc0ng0TBpshWYaxbj6jyax3J5ZD6nudpzQdex3/BNeT1mOanqTlnuB6wnpEs5EYTkRgxK2HNDtxnuA2Ns6sEolohiTOLGxgp14kEQ1OUcvGTh3p8wIJaPRT0JKTPkf+U55C0XAlrwXrE3I7OQpBw5ecDvV2AGRjWfKhEZKsDnix/lUmliEXGkIy2uPFXFfpWJr6aIxJWg+9mP9qOf0p/dN1LIQf6iebO+jnP/Mg/c5MC467AAAAAElFTkSuQmCC") no-repeat 36px 32px,
+                    linear-gradient(to bottom, #5a5a5a, #242424);
+    }
+
+    .cf-welcome-prev[hidden] {
+        display: none !important;
+    }
+
+    .cf-welcome-next {
+        right: 0;
+        max-width: 600px;
+        padding: 0 40px 0 60px;
+        border-radius: 80px 0 0 0;
+        color: #323232;
+        background: linear-gradient(to bottom, #fff 0%, #fff 50%, #f6f6f6 80%, #f5f5f5 96%, #bbb 100%);
+    }
+
+    .cf-welcome-next .cf-welcome-arrow {
+        display: inline-block;
+        margin-left: 16px;
+        color: #00b8e6;
+        font-family: "MiiverseIcons", "MiiverseSymbols", sans-serif;
+        font-size: 33px;
+        font-weight: normal;
+        line-height: 1;
+        vertical-align: -2px;
+    }
+
+    body.cf-auth-active > .topbar,
+    body.cf-auth-active > .page {
+        display: block;
+    }
+
+    body.cf-auth-active > .topbar {
+        display: flex;
+    }
+
+    .cf-welcome-replay-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin: 16px auto 0;
+        padding: 9px 16px;
+        border: 1px solid #b9dce7;
+        border-radius: 22px;
+        color: #0787b5;
+        background: linear-gradient(to bottom, #fff 0%, #f8fcfd 100%);
+        box-shadow: 0 2px 5px rgba(45, 95, 112, .14), inset 0 1px 0 #fff;
+        font: bold 13px "MiiverseFont", "Helvetica Neue", Arial, sans-serif;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    .cf-welcome-replay-link:hover {
+        background: #eafaff;
+        border-color: #70cbe7;
+    }
+
+    .cf-welcome-replay-link:active {
+        transform: translateY(1px);
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, .12);
+    }
+
+    @keyframes cfWelcomeSlideIn {
+        from { opacity: .65; transform: translateY(5px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 760px) {
+        .cf-welcome-shell {
+            align-items: flex-start;
+            padding: 12px 10px 100px;
+        }
+
+        .cf-welcome-window {
+            width: min(100%, 600px);
+            min-height: 540px;
+            max-height: calc(100vh - 118px);
+            margin: 8px auto 20px;
+            border-radius: 24px;
+        }
+
+        .cf-welcome-title {
+            min-height: 82px;
+            padding: 14px 18px 8px;
+            font-size: 27px;
+        }
+
+        .cf-welcome-body {
+            min-height: 0;
+            padding: 0 22px 24px;
+        }
+
+        .cf-welcome-copy {
+            margin-bottom: 16px;
+            font-size: 16px;
+        }
+
+        .cf-welcome-copy-secondary {
+            font-size: 14px;
+        }
+
+        .cf-welcome-note {
+            margin-bottom: 16px;
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+
+        .cf-welcome-art {
+            max-height: 230px;
+        }
+
+        .cf-welcome-slide[data-slide="0"] .cf-welcome-art {
+            width: 100%;
+        }
+
+        .cf-welcome-art-compact {
+            max-height: 205px;
+        }
+
+        .cf-welcome-art-medium {
+            max-height: 220px;
+        }
+
+        .cf-welcome-prev,
+        .cf-welcome-next {
+            min-height: 78px;
+            font-size: 18px;
+        }
+
+        .cf-welcome-prev {
+            height: 78px;
+            min-height: 78px;
+            padding: 0 30px 0 70px;
+            line-height: 78px;
+            border-radius: 0 58px 0 0;
+            background-position: 24px 22px, 0 0;
+            background-size: 32px 34px, auto;
+        }
+
+        .cf-welcome-next {
+            max-width: 72vw;
+            padding: 0 24px 0 36px;
+            border-radius: 58px 0 0 0;
+        }
+    }
+
+    @media (max-width: 430px) {
+        .cf-welcome-window {
+            min-height: 510px;
+            max-height: calc(100vh - 112px);
+        }
+
+        .cf-welcome-title {
+            min-height: 76px;
+            font-size: 23px;
+        }
+
+        .cf-welcome-body {
+            min-height: 0;
+            padding: 0 16px 24px;
+        }
+
+        .cf-welcome-copy {
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .cf-welcome-copy-secondary {
+            font-size: 13px;
+        }
+
+        .cf-welcome-note {
+            font-size: 12px;
+            line-height: 1.45;
+        }
+
+        .cf-welcome-art {
+            max-height: 170px;
+        }
+
+        .cf-welcome-art-compact {
+            max-height: 160px;
+        }
+
+        .cf-welcome-art-medium {
+            max-height: 170px;
+        }
+
+        .cf-welcome-prev,
+        .cf-welcome-next {
+            min-height: 70px;
+            font-size: 15px;
+        }
+
+        .cf-welcome-prev {
+            height: 70px;
+            line-height: 70px;
+            padding-left: 62px;
+            background-position: 18px 18px, 0 0;
+            background-size: 28px 30px, auto;
+        }
+    }
+
+    </style>
 </head>
 
-<body>
+
+<body class="cf-welcome-active">
+    <div class="cf-welcome-shell" id="cfWelcomeIntro" aria-label="Makiiverse welcome presentation">
+        <section class="cf-welcome-window" role="region" aria-live="polite" aria-labelledby="cfWelcomeTitle">
+            <h1 class="cf-welcome-title" id="cfWelcomeTitle">Welcome to Makiiverse</h1>
+            <div class="cf-welcome-body">
+                <div class="cf-welcome-body-inner">
+                    <section class="cf-welcome-slide is-active" data-slide="0" aria-hidden="false">
+                        <p class="cf-welcome-copy">
+                            <strong>Makiiverse</strong> is a cool web with Miiverse Ui, Explore the things I create, follow my projects, share moments and discover a small community built around creativity, games!
+                        </p>
+                        <img class="cf-welcome-art" src="img/cf-welcome/welcome1.png" alt="Miiverse-style characters connected around the world">
+                    </section>
+
+                    <section class="cf-welcome-slide" data-slide="1" aria-hidden="true">
+                        <p class="cf-welcome-copy">
+                            <strong>So, what is Makiiverse?</strong> It is my independent web space inspired by the look and welcoming community feeling of Miiverse. It brings my creations, interests, experiments and community features together in one place.
+                        </p>
+                        <p class="cf-welcome-note">
+                            Makiiverse is a personal, fan-made project. It is not an official Nintendo, Miiverse or Pretendo service.
+                        </p>
+                        <img class="cf-welcome-art cf-welcome-art-compact" src="img/cf-welcome/welcome2.png" alt="Mii characters discovering something new together">
+                    </section>
+
+                    <section class="cf-welcome-slide" data-slide="2" aria-hidden="true">
+                        <p class="cf-welcome-copy">
+                            <strong>Explore the portal.</strong> Visit <strong>About Me</strong> to learn about my interests, hobbies and creative side. Browse my <strong>projects</strong>, see what I am building, and follow the ideas that grow over time.
+                        </p>
+                        <p class="cf-welcome-copy cf-welcome-copy-secondary">
+                            Each section has its own little corner of Makiiverse, with a familiar Miiverse-inspired interface.
+                        </p>
+                        <img class="cf-welcome-art" src="img/cf-welcome/welcome5-1.png" alt="Mii characters exploring a connected world with community symbols">
+                    </section>
+
+                    <section class="cf-welcome-slide" data-slide="3" aria-hidden="true">
+                        <p class="cf-welcome-copy">
+                            <strong>Share and take part.</strong> Use <strong>General Chat</strong> to share moments and talk, read <strong>News</strong> for announcements, and explore <strong>Networks</strong> to find community connections. Be kind, respect other members and keep personal information private.
+                        </p>
+                        <p class="cf-welcome-note">
+                            Your Makiiverse password is only for this website. Never enter your Nintendo or Pretendo password here.
+                        </p>
+                        <img class="cf-welcome-art cf-welcome-art-medium" src="img/cf-welcome/welcome5-3.png" alt="Mii characters talking and reacting to each other">
+                    </section>
+
+                    <section class="cf-welcome-slide" data-slide="4" aria-hidden="true">
+                        <p class="cf-welcome-copy">
+                            <strong>Have fun with Mii Clicker.</strong> Play, build your score and see how you compare on the weekly ranking. At the end of each completed week, the top player can be celebrated as the <strong>Weekly Champion</strong> with a Mii spotlight and a personal message.
+                        </p>
+                        <p class="cf-welcome-note">
+                            It is a friendly community feature: the ranking is based on play, not on purchases or badge status.
+                        </p>
+                        <img class="cf-welcome-art cf-welcome-art-medium" src="img/cf-welcome/welcome8-2.png" alt="Mii characters sharing messages and enjoying a community activity">
+                    </section>
+
+                    <section class="cf-welcome-slide" data-slide="5" aria-hidden="true">
+                        <p class="cf-welcome-copy">
+                            <strong>Meet WUT-Miiverse.</strong> WUT is a separate, independent development project exploring how parts of the Miiverse experience could return on real Wii U hardware. Its planned areas include a first-run portal, communities, an activity feed, user pages, posts, Yeahs, drawings, Mii presentation and account/session handling — all adapted around the console's older browser and technical limits.
+                        </p>
+                        <p class="cf-welcome-note">
+                            WUT-Miiverse is a work in progress. Its full experience is not released yet, and not every planned feature is available.
+                        </p>
+                        <img class="cf-welcome-art cf-welcome-art-medium" src="img/cf-welcome/welcome5-5.png" alt="A restored and completed item symbol from the original Miiverse welcome artwork">
+                    </section>
+
+                    <section class="cf-welcome-slide" data-slide="6" aria-hidden="true">
+                        <p class="cf-welcome-copy">
+                            <strong>What could happen if Makiiverse connects with WUT?</strong> The vision is to make the web portal and the Wii U project complement each other: discover updates on the web, then take part in a console-focused community experience. A future connection could make account linking, shared identity and a more continuous community presence possible across both places.
+                        </p>
+                        <p class="cf-welcome-note">
+                            This connection is a future goal, not a feature that is active today. It will not automatically synchronise every post, friend or message; the final features will depend on development, testing, Wii U compatibility and secure account verification.
+                        </p>
+                        <img class="cf-welcome-art cf-welcome-art-medium" src="img/cf-welcome/welcome8-3.png" alt="A group of Mii characters gathered together as a community">
+                    </section>
+
+                    <section class="cf-welcome-slide" data-slide="7" aria-hidden="true">
+                        <p class="cf-welcome-copy">
+                            <strong>Support is a choice, never a requirement.</strong> Makiiverse is free to explore. The optional <strong>Verified Badge</strong> is planned as a small way to recognise people who choose to support the project: a visible mark on their profile, not a paywall or a gameplay advantage.
+                        </p>
+                        <p class="cf-welcome-copy cf-welcome-copy-secondary">
+                            Any monetary support, when the payment option becomes available, would mean a lot. It motivates me to keep developing Makiiverse and gives me encouragement to keep working toward bringing <strong>WUT-Miiverse to life</strong>. No payment is available or required right now.
+                        </p>
+                        <img class="cf-welcome-art cf-welcome-art-compact" src="img/cf-welcome/welcome7.png" alt="Miiverse community emblem with friendly Mii figures">
+                    </section>
+
+                    <section class="cf-welcome-slide" data-slide="8" aria-hidden="true">
+                        <p class="cf-welcome-copy">
+                            <strong>Ready to explore?</strong> Thanks for taking a moment to learn about Makiiverse and the ideas behind it. Create an account or sign in to visit the portal, discover the sections and become part of this little community.
+                        </p>
+                        <p class="cf-welcome-note">
+                            You can enjoy the site without buying anything. Your visit, feedback and participation already help this project grow.
+                        </p>
+                        <img class="cf-welcome-art cf-welcome-art-medium" src="img/cf-welcome/welcome8-3.png" alt="Mii characters celebrating as a group">
+                    </section>
+                    <div class="cf-welcome-step" id="cfWelcomeStep">FIRST RUN · 1 / 9</div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <button class="cf-welcome-prev" id="cfWelcomePrev" type="button" hidden>Back</button>
+    <button class="cf-welcome-next" id="cfWelcomeNext" type="button">Next <span class="cf-welcome-arrow" aria-hidden="true">A</span></button>
+
     <header class="topbar">
+
         <div class="topbar-inner">
-            <div class="brand">Maki's Bio</div>
+            <div class="brand">Makiiverse</div>
             <div class="brand-badge">ACCOUNT</div>
         </div>
     </header>
@@ -525,7 +1034,7 @@
             <aside class="preview-panel">
                 <h2 class="preview-title">Your Mii</h2>
                 <p class="preview-subtitle">
-                    Tu PNID se usa como nombre de usuario dentro de Maki's Bio.
+                    El identificador seleccionado se usa como nombre de usuario dentro de Makiiverse.
                 </p>
 
                 <div class="mii-frame">
@@ -539,9 +1048,9 @@
                 <span id="preview-pnid">User</span>
 
                 <div class="account-info">
-                    <strong>Cuenta de Maki's Bio</strong>
+                    <strong>Cuenta de Makiiverse</strong>
                     <p>
-                        El PNID identifica tu perfil, pero tu contraseña pertenece
+                        Tu PNID o NNID identifica tu perfil, pero tu contraseña pertenece
                         solamente a esta web.
                     </p>
                 </div>
@@ -560,7 +1069,7 @@
                 <section id="login-view" class="form-view active">
                     <h1 class="auth-title">Welcome back!</h1>
                     <p class="auth-description">
-                        Entra con tu PNID o con un NNID que ya hayas vinculado a tu perfil de Maki's Bio.
+                        Entra con tu PNID o NNID. Cada identidad tiene su propia cuenta y contraseña de Makiiverse.
                     </p>
 
                     <div id="login-message" class="message"></div>
@@ -571,7 +1080,7 @@
                             <div class="input-shell">
                                 <select id="login-id-type" autocomplete="off">
                                     <option value="pnid">Pretendo Network ID (PNID)</option>
-                                    <option value="nnid">Nintendo Network ID (NNID vinculado)</option>
+                                    <option value="nnid">Nintendo Network ID (NNID)</option>
                                 </select>
                             </div>
                         </div>
@@ -591,7 +1100,7 @@
                         </div>
 
                         <div class="field">
-                            <label for="login-password">Contraseña de Maki's Bio</label>
+                            <label for="login-password">Contraseña de Makiiverse</label>
                             <div class="input-shell has-toggle">
                                 <input
                                     id="login-password"
@@ -616,8 +1125,8 @@
                     <div class="password-note">
                         <span class="icon">●</span>
                         <span>
-                            <b>Usa únicamente tu contraseña de Maki's Bio.</b>
-                            Para entrar con NNID, primero debes vincularlo desde Networks. No es un inicio de sesión de Nintendo y nunca te pediremos tu contraseña Nintendo o Pretendo.
+                            <b>Usa únicamente tu contraseña de Makiiverse.</b>
+                            PNID y NNID son identidades independientes. Esto no es un inicio de sesión de Nintendo y nunca te pediremos tu contraseña Nintendo o Pretendo.
                         </span>
                     </div>
                 </section>
@@ -625,14 +1134,24 @@
                 <section id="register-view" class="form-view">
                     <h1 class="auth-title">Create your account</h1>
                     <p class="auth-description">
-                        Usa tu PNID como usuario y crea una contraseña exclusiva para esta web.
+                        Crea una cuenta independiente con tu PNID o NNID y una contraseña exclusiva para esta web.
                     </p>
 
                     <div id="register-message" class="message"></div>
 
                     <form id="register-form">
                         <div class="field">
-                            <label for="register-pnid">Pretendo Network ID</label>
+                            <label for="register-id-type">Tipo de identidad</label>
+                            <div class="input-shell">
+                                <select id="register-id-type" autocomplete="off">
+                                    <option value="pnid">Pretendo Network ID (PNID)</option>
+                                    <option value="nnid">Nintendo Network ID (NNID)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="field">
+                            <label for="register-pnid" id="register-id-label">Pretendo Network ID</label>
                             <div class="input-shell">
                                 <input
                                     id="register-pnid"
@@ -691,16 +1210,17 @@
                     <div class="password-note">
                         <span class="icon">●</span>
                         <span>
-                            El PNID funciona como nombre de usuario. Esta pantalla
-                            <b>no verifica la propiedad de una cuenta de Pretendo</b>;
-                            la contraseña creada aquí solo pertenece a Maki's Bio.
+                            El PNID o NNID funciona como identificador de tu perfil.
+                            Esta pantalla <b>no verifica la propiedad de una cuenta de Nintendo o Pretendo</b>;
+                            la contraseña creada aquí solo pertenece a Makiiverse.
                         </span>
                     </div>
                 </section>
 
-                <div class="footer-note">
-                    Maki's Bio • Wii U / Miiverse inspired community
-                </div>
+                <a class="cf-welcome-replay-link" href="login.html?welcome=1" id="cfWelcomeReplayLink">
+                    <span class="cf-welcome-arrow" aria-hidden="true">A</span>
+                    Ver presentación de Makiiverse
+                </a>
             </div>
         </section>
     </main>
@@ -722,13 +1242,7 @@
             ref,
             get,
             set,
-            update,
-            runTransaction,
-            serverTimestamp,
-            query,
-            orderByChild,
-            equalTo,
-            limitToFirst
+            update
         } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
         const firebaseConfig = {
@@ -754,6 +1268,25 @@
             return limpiarPnid(pnid).toLowerCase() + "@makiiverse.com";
         }
 
+        // NNID has its own Firebase Auth namespace. It is not an alias for a PNID.
+        function nnidAEmail(nnid) {
+            return limpiarPnid(nnid).toLowerCase() + "@nnid.makiiverse.com";
+        }
+
+        function identidadAEmail(identifier, identityType) {
+            return identityType === "nnid"
+                ? nnidAEmail(identifier)
+                : pnidAEmail(identifier);
+        }
+
+        function claveNNID(nnid) {
+            return limpiarPnid(nnid).toLowerCase().replace(/[-_.]/g, "");
+        }
+
+        function validarNNID(nnid) {
+            return /^[A-Za-z0-9._-]{4,16}$/.test(limpiarPnid(nnid));
+        }
+
         async function prepararPersistencia() {
             await setPersistence(auth, browserLocalPersistence);
         }
@@ -773,129 +1306,92 @@
             return String(value);
         }
 
-        async function asegurarPerfilPublico(user, pnid) {
+        async function asegurarPerfilPublico(user, identityValue, identityType) {
             const userRef = ref(db, "users/" + user.uid);
+            const tipo = identityType === "nnid" ? "nnid" : "pnid";
+            const identidad = limpiarPnid(identityValue);
 
             try {
                 const snap = await get(userRef);
                 const oldData = snap.exists() ? (snap.val() || {}) : {};
+                const publicIdValido =
+                    oldData.publicId && /^[0-9]{9}$/.test(String(oldData.publicId));
 
-                if (
-                    oldData.publicId &&
-                    /^[0-9]{9}$/.test(String(oldData.publicId))
-                ) {
+                const accountPatch = {
+                    uid: user.uid,
+                    pnid: identidad,
+                    pnidLower: identidad.toLowerCase(),
+                    identityType: tipo
+                };
+
+                if (tipo === "nnid") {
+                    accountPatch.nnid = identidad;
+                    accountPatch.nnidLower = identidad.toLowerCase();
+                    accountPatch.nnidNormalized = claveNNID(identidad);
+                }
+
+                await update(userRef, accountPatch);
+
+                if (publicIdValido) {
                     const publicId = String(oldData.publicId);
                     const publicRef = ref(db, "public_users/" + publicId);
                     const publicSnap = await get(publicRef);
-
+                    const publicPatch = {
+                        publicId: publicId,
+                        pnid: identidad,
+                        pnidLower: identidad.toLowerCase(),
+                        displayName: identidad,
+                        identityType: tipo
+                    };
+                    if (tipo === "nnid") {
+                        publicPatch.nnid = identidad;
+                        publicPatch.nnidLower = identidad.toLowerCase();
+                        publicPatch.nnidNormalized = claveNNID(identidad);
+                    }
                     if (!publicSnap.exists()) {
-                        await set(publicRef, {
-                            publicId: publicId,
-                            pnid: pnid,
-                            pnidLower: pnid.toLowerCase(),
-                            displayName: pnid,
-                            createdAt: oldData.createdAt || Date.now()
-                        });
+                        publicPatch.createdAt = oldData.createdAt || Date.now();
+                        await set(publicRef, publicPatch);
+                    } else {
+                        await update(publicRef, publicPatch);
                     }
 
-                    localStorage.setItem(
-                        "makiiverse_public_id",
-                        publicId
-                    );
-
+                    localStorage.setItem("makiiverse_public_id", publicId);
                     return publicId;
                 }
 
                 for (let i = 0; i < 25; i++) {
                     const candidate = randomPublicId();
-                    const publicRef = ref(
-                        db,
-                        "public_users/" + candidate
-                    );
-
+                    const publicRef = ref(db, "public_users/" + candidate);
                     const existing = await get(publicRef);
+                    if (existing.exists()) continue;
 
-                    if (existing.exists()) {
-                        continue;
-                    }
-
-                    /*
-                       Primero hacemos dueño al usuario del ID.
-                       Después creamos la ficha pública.
-                    */
                     await update(userRef, {
-                        uid: user.uid,
-                        pnid: pnid,
-                        pnidLower: pnid.toLowerCase(),
-                        publicId: candidate
-                    });
-
-                    await set(publicRef, {
                         publicId: candidate,
-                        pnid: pnid,
-                        pnidLower: pnid.toLowerCase(),
-                        displayName: pnid,
-                        createdAt: Date.now()
+                        createdAt: oldData.createdAt || Date.now()
                     });
 
-                    localStorage.setItem(
-                        "makiiverse_public_id",
-                        candidate
-                    );
-
+                    const publicProfile = {
+                        publicId: candidate,
+                        pnid: identidad,
+                        pnidLower: identidad.toLowerCase(),
+                        displayName: identidad,
+                        identityType: tipo,
+                        createdAt: oldData.createdAt || Date.now()
+                    };
+                    if (tipo === "nnid") {
+                        publicProfile.nnid = identidad;
+                        publicProfile.nnidLower = identidad.toLowerCase();
+                        publicProfile.nnidNormalized = claveNNID(identidad);
+                    }
+                    await set(publicRef, publicProfile);
+                    localStorage.setItem("makiiverse_public_id", candidate);
                     return candidate;
                 }
-
             } catch (error) {
-                console.error(
-                    "No se pudo crear/leer Profile ID:",
-                    error
-                );
+                console.error("No se pudo crear/leer Profile ID:", error);
             }
 
             return null;
-        }
-
-        async function resolverPNIDDesdeNNID(nnid) {
-            const limpio = limpiarPnid(nnid);
-            if (!/^[A-Za-z0-9._-]{4,16}$/.test(limpio)) {
-                throw { code: "auth/invalid-nnid" };
-            }
-
-            const nnidLower = limpio.toLowerCase();
-            const nnidNormalized = nnidLower.replace(/[-_.]/g, "");
-            const matchesByPublicId = {};
-
-            const normalizedLookup = query(
-                ref(db, "public_users"),
-                orderByChild("nnidNormalized"),
-                equalTo(nnidNormalized),
-                limitToFirst(2)
-            );
-            const normalizedSnapshot = await get(normalizedLookup);
-            if (normalizedSnapshot.exists()) {
-                Object.assign(matchesByPublicId, normalizedSnapshot.val());
-            }
-
-            // Backward compatibility for profiles linked before normalized keys were added.
-            const legacyLookup = query(
-                ref(db, "public_users"),
-                orderByChild("nnidLower"),
-                equalTo(nnidLower),
-                limitToFirst(2)
-            );
-            const legacySnapshot = await get(legacyLookup);
-            if (legacySnapshot.exists()) {
-                Object.assign(matchesByPublicId, legacySnapshot.val());
-            }
-
-            const matches = Object.values(matchesByPublicId);
-            if (!matches.length) throw { code: "auth/nnid-not-linked" };
-            if (matches.length !== 1) throw { code: "auth/nnid-ambiguous" };
-
-            const pnid = String(matches[0].pnid || "").trim();
-            if (!pnid) throw { code: "auth/nnid-not-linked" };
-            return pnid;
         }
 
         window.iniciarSesionFirebase = async function(identifier, password, identifierType) {
@@ -906,49 +1402,59 @@
                 if (!limpio || !password) {
                     return { exito: false, codigo: "auth/missing-credentials" };
                 }
+                if (tipo === "nnid" && !validarNNID(limpio)) {
+                    return { exito: false, codigo: "auth/invalid-nnid" };
+                }
 
                 await prepararPersistencia();
 
-                // NNID is an alias for an existing Maki's Bio account, not Nintendo authentication.
-                const pnidCuenta = tipo === "nnid"
-                    ? await resolverPNIDDesdeNNID(limpio)
-                    : limpio;
-
+                // Direct authentication: PNID and NNID resolve to different Firebase accounts.
                 const credencial = await signInWithEmailAndPassword(
                     auth,
-                    pnidAEmail(pnidCuenta),
+                    identidadAEmail(limpio, tipo),
                     password
                 );
 
                 const accountSnapshot = await get(ref(db, "users/" + credencial.user.uid));
                 const accountData = accountSnapshot.val() || {};
+                const identidadGuardada = String(accountData.pnid || limpio).trim();
+                const tipoGuardado = accountData.identityType || tipo;
+
+                if (
+                    tipoGuardado !== tipo ||
+                    (tipo === "nnid" && claveNNID(identidadGuardada) !== claveNNID(limpio)) ||
+                    (tipo === "pnid" && identidadGuardada.toLowerCase() !== limpio.toLowerCase())
+                ) {
+                    await signOut(auth);
+                    return { exito: false, codigo: "auth/identity-mismatch" };
+                }
 
                 if (tipo === "nnid") {
-                    const savedNNID = String(accountData.nnid || "").trim();
-                    const savedNNIDKey = savedNNID.toLowerCase().replace(/[-_.]/g, "");
-                    const inputNNIDKey = limpio.toLowerCase().replace(/[-_.]/g, "");
-                    if (!savedNNID || savedNNIDKey !== inputNNIDKey) {
-                        await signOut(auth);
-                        return { exito: false, codigo: "auth/nnid-link-mismatch" };
-                    }
+                    const savedNNID = String(accountData.nnid || identidadGuardada || limpio).trim();
                     localStorage.setItem("makiiverse_nnid", savedNNID);
                 } else if (accountData.nnid) {
+                    // An optional linked NNID remains profile metadata, not a login alias.
                     localStorage.setItem("makiiverse_nnid", String(accountData.nnid));
                 } else {
                     localStorage.removeItem("makiiverse_nnid");
                 }
 
-                localStorage.setItem("makiiverse_pnid", pnidCuenta);
+                localStorage.setItem("makiiverse_pnid", identidadGuardada);
+                localStorage.setItem("makiiverse_mii_source", tipo);
+                localStorage.setItem("makiiverse_login_method", tipo);
 
                 const publicId = await asegurarPerfilPublico(
                     credencial.user,
-                    pnidCuenta
+                    identidadGuardada,
+                    tipo
                 );
 
                 return {
                     exito: true,
                     user: credencial.user,
-                    pnid: pnidCuenta,
+                    pnid: identidadGuardada,
+                    identity: limpio,
+                    identityType: tipo,
                     publicId: publicId,
                     loginMethod: tipo
                 };
@@ -961,14 +1467,17 @@
             }
         };
 
-        window.registrarCuentaMaki = async function(pnid, password) {
+        window.registrarCuentaMaki = async function(identifier, password, identityType) {
             try {
-                const limpio = limpiarPnid(pnid);
+                const limpio = limpiarPnid(identifier);
+                const tipo = identityType === "nnid" ? "nnid" : "pnid";
 
                 if (!limpio) {
-                    return { exito: false, codigo: "auth/missing-pnid" };
+                    return { exito: false, codigo: "auth/missing-identifier" };
                 }
-
+                if (tipo === "nnid" && !validarNNID(limpio)) {
+                    return { exito: false, codigo: "auth/invalid-nnid" };
+                }
                 if (!password || password.length < 6) {
                     return { exito: false, codigo: "auth/weak-password" };
                 }
@@ -977,21 +1486,31 @@
 
                 const credencial = await createUserWithEmailAndPassword(
                     auth,
-                    pnidAEmail(limpio),
+                    identidadAEmail(limpio, tipo),
                     password
                 );
 
                 const publicId = await asegurarPerfilPublico(
                     credencial.user,
-                    limpio
+                    limpio,
+                    tipo
                 );
 
                 localStorage.setItem("makiiverse_pnid", limpio);
+                localStorage.setItem("makiiverse_mii_source", tipo);
+                localStorage.setItem("makiiverse_login_method", tipo);
+                if (tipo === "nnid") {
+                    localStorage.setItem("makiiverse_nnid", limpio);
+                } else {
+                    localStorage.removeItem("makiiverse_nnid");
+                }
 
                 return {
                     exito: true,
                     user: credencial.user,
                     pnid: limpio,
+                    identity: limpio,
+                    identityType: tipo,
                     publicId: publicId
                 };
             } catch (error) {
@@ -1026,18 +1545,16 @@
                     return "Identificador o contraseña incorrectos.";
 
                 case "auth/email-already-in-use":
-                    return "Ese PNID ya tiene una cuenta de Maki's Bio.";
+                    return "Ese identificador ya tiene una cuenta de Makiiverse.";
 
                 case "auth/weak-password":
                     return "La contraseña debe tener al menos 6 caracteres.";
                 case "auth/invalid-nnid":
                     return "El formato del NNID no es válido (4–16 caracteres).";
-                case "auth/nnid-not-linked":
-                    return "Ese NNID todavía no está vinculado a un perfil de Maki's Bio. Entra con PNID y vincúlalo desde Networks primero.";
-                case "auth/nnid-ambiguous":
-                    return "Ese NNID aparece vinculado a más de un perfil. Por seguridad, inicia sesión con tu PNID.";
-                case "auth/nnid-link-mismatch":
-                    return "El NNID no coincide con el vínculo guardado en esa cuenta. Inicia sesión con tu PNID.";
+                case "auth/identity-mismatch":
+                    return "Ese identificador no coincide con el tipo de cuenta seleccionado.";
+                case "auth/missing-identifier":
+                    return "Escribe tu PNID o NNID.";
 
                 case "auth/too-many-requests":
                     return "Hay demasiados intentos. Espera un poco y vuelve a intentarlo.";
@@ -1116,8 +1633,12 @@
                     this.src = dummyMii;
                 };
 
-                const loginType = document.getElementById("login-id-type").value;
-                const apiId = loginType === "nnid" ? 0 : 1;
+                const registerView = document.getElementById("register-view");
+                const registerActive = registerView.classList.contains("active");
+                const selectedType = registerActive
+                    ? document.getElementById("register-id-type").value
+                    : document.getElementById("login-id-type").value;
+                const apiId = selectedType === "nnid" ? 0 : 1;
                 miiPreview.src =
                     "https://mii-unsecure.ariankordi.net/miis/image.png" +
                     "?nnid=" + encodeURIComponent(limpio) +
@@ -1129,12 +1650,24 @@
         document.getElementById("login-id-type").addEventListener("change", function() {
             const isNNID = this.value === "nnid";
             document.getElementById("login-id-label").textContent = isNNID
-                ? "Nintendo Network ID (NNID vinculado)"
+                ? "Nintendo Network ID (NNID)"
                 : "Pretendo Network ID";
             document.getElementById("login-pnid").placeholder = isNNID
-                ? "Tu NNID vinculado"
+                ? "Tu NNID"
                 : "Tu PNID";
             actualizarPreview(document.getElementById("login-pnid").value);
+        });
+
+        document.getElementById("register-id-type").addEventListener("change", function() {
+            const isNNID = this.value === "nnid";
+            document.getElementById("register-id-label").textContent = isNNID
+                ? "Nintendo Network ID (NNID)"
+                : "Pretendo Network ID";
+            document.getElementById("register-pnid").placeholder = isNNID
+                ? "Tu NNID"
+                : "Tu PNID";
+            document.getElementById("register-pnid").maxLength = isNNID ? 16 : 64;
+            actualizarPreview(document.getElementById("register-pnid").value);
         });
 
         ["login-pnid", "register-pnid"].forEach(function(id) {
@@ -1205,6 +1738,7 @@
             e.preventDefault();
 
             const pnid = document.getElementById("register-pnid").value.trim();
+            const registerType = document.getElementById("register-id-type").value;
             const password = document.getElementById("register-password").value;
             const confirm = document.getElementById("register-confirm").value;
             const message = document.getElementById("register-message");
@@ -1238,14 +1772,14 @@
                     throw new Error("MODULE_NOT_READY");
                 }
 
-                const resultado = await window.registrarCuentaMaki(pnid, password);
+                const resultado = await window.registrarCuentaMaki(pnid, password, registerType);
 
                 if (!resultado.exito) {
                     mostrarMensaje(message, mensajeFirebase(resultado.codigo), "error");
                     return;
                 }
 
-                mostrarMensaje(message, "¡Cuenta creada! Entrando a Maki's Bio...", "success");
+                mostrarMensaje(message, "¡Cuenta creada! Entrando a Makiiverse...", "success");
 
                 setTimeout(function() {
                     window.location.href = "index.html";
@@ -1267,5 +1801,148 @@
             }
         });
     </script>
+
+
+    <script>
+        (function () {
+            "use strict";
+
+            var body = document.body;
+            var intro = document.getElementById("cfWelcomeIntro");
+            var slides = Array.prototype.slice.call(
+                document.querySelectorAll(".cf-welcome-slide")
+            );
+            var title = document.getElementById("cfWelcomeTitle");
+            var step = document.getElementById("cfWelcomeStep");
+            var previous = document.getElementById("cfWelcomePrev");
+            var next = document.getElementById("cfWelcomeNext");
+            var current = 0;
+            var titles = [
+                "Welcome to Makiiverse",
+                "What is Makiiverse?",
+                "Explore the portal",
+                "Share and take part",
+                "Play along in Mii Clicker",
+                "Meet WUT-Miiverse",
+                "A bridge between two worlds",
+                "Support keeps the dream moving",
+                "Ready to explore?"
+            ];
+            // V2 deliberately re-introduces the expanded presentation once to returning visitors.
+            var seenKey = "makiiverseWelcomeSeenV2";
+
+            // Preview override: accepts query links from the login page or portal,
+            // plus a hash fallback for simple static hosting environments.
+            function hasWelcomeOverride() {
+                var query = String(window.location.search || "");
+                var hash = String(window.location.hash || "");
+                return /(?:^|[?&])(?:welcome|showWelcome|forceWelcome)=(?:1|true|force|preview|show)(?:&|$)/i.test(query) ||
+                    /^#(?:welcome|show-welcome|intro)$/i.test(hash);
+            }
+
+            var forceWelcome = hasWelcomeOverride();
+
+            function clearWelcomePreviewParam() {
+                if (!window.history || !window.history.replaceState) {
+                    return;
+                }
+                try {
+                    var cleanUrl = new URL(window.location.href);
+                    ["welcome", "showWelcome", "forceWelcome"].forEach(function (key) {
+                        cleanUrl.searchParams.delete(key);
+                    });
+                    if (/^#(?:welcome|show-welcome|intro)$/i.test(cleanUrl.hash)) {
+                        cleanUrl.hash = "";
+                    }
+                    window.history.replaceState(null, document.title,
+                        cleanUrl.pathname + cleanUrl.search + cleanUrl.hash);
+                    forceWelcome = false;
+                } catch (error) {
+                    // The preview still works when URL rewriting is unavailable.
+                }
+            }
+
+            function showAuth() {
+                body.classList.remove("cf-welcome-active");
+                body.classList.add("cf-auth-active");
+                intro.setAttribute("aria-hidden", "true");
+                previous.hidden = true;
+                next.style.display = "none";
+                try {
+                    window.localStorage.setItem(seenKey, "true");
+                } catch (error) {
+                    // The welcome can still continue when storage is unavailable.
+                }
+                clearWelcomePreviewParam();
+                window.scrollTo(0, 0);
+            }
+
+            function renderSlide() {
+                slides.forEach(function (slide, index) {
+                    var active = index === current;
+                    slide.classList.toggle("is-active", active);
+                    slide.setAttribute("aria-hidden", active ? "false" : "true");
+                });
+                title.textContent = titles[current];
+                step.textContent = "FIRST RUN · " + (current + 1) + " / " + slides.length;
+                previous.hidden = current === 0;
+                next.innerHTML = current === slides.length - 1
+                    ? 'Continue to account <span class="cf-welcome-arrow" aria-hidden="true">A</span>'
+                    : 'Next <span class="cf-welcome-arrow" aria-hidden="true">A</span>';
+            }
+
+            function startWelcome() {
+                current = 0;
+                body.classList.add("cf-welcome-active");
+                body.classList.remove("cf-auth-active");
+                intro.setAttribute("aria-hidden", "false");
+                previous.hidden = true;
+                next.style.display = "flex";
+                renderSlide();
+                window.scrollTo(0, 0);
+            }
+
+            // Keep a public replay hook for support/testing and a visible link
+            // on the login screen so the presentation is never permanently hidden.
+            window.replayMakiiverseWelcome = startWelcome;
+            var replayLink = document.getElementById("cfWelcomeReplayLink");
+            if (replayLink) {
+                replayLink.addEventListener("click", function (event) {
+                    event.preventDefault();
+                    startWelcome();
+                });
+            }
+
+            previous.addEventListener("click", function () {
+                if (current > 0) {
+                    current -= 1;
+                    renderSlide();
+                }
+            });
+
+            next.addEventListener("click", function () {
+                if (current < slides.length - 1) {
+                    current += 1;
+                    renderSlide();
+                } else {
+                    showAuth();
+                }
+            });
+
+            var alreadySeen = false;
+            try {
+                alreadySeen = !forceWelcome && window.localStorage.getItem(seenKey) === "true";
+            } catch (error) {
+                alreadySeen = false;
+            }
+
+            if (alreadySeen) {
+                showAuth();
+            } else {
+                startWelcome();
+            }
+        }());
+    </script>
+
 </body>
 </html>

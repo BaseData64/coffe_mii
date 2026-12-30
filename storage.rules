@@ -1,0 +1,40 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // News images are public because official News posts are public.
+    // Uploads are limited to an authenticated user's own UID folder.
+    // Only new image files up to 5 MB are accepted; owners may delete
+    // their own unused upload if the corresponding News post is rejected.
+    match /news-attachments/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == userId
+        && (
+          request.resource == null
+          || (
+            resource == null
+            && request.resource.size <= 5 * 1024 * 1024
+            && request.resource.contentType.matches('image/(png|jpeg|webp|gif)')
+          )
+        );
+    }
+
+    // Public profile banners: the owner uploads only inside their own UID folder.
+    // Readers can view public banners; writes are limited to PNG/JPG/WEBP up to 5 MB.
+    match /profile-banners/{userId}/{fileName} {
+      allow read: if true;
+      allow write: if request.auth != null
+        && request.auth.uid == userId
+        && (
+          request.resource == null
+          || (
+            resource == null
+            && request.resource.size <= 5 * 1024 * 1024
+            && request.resource.contentType.matches('image/(png|jpeg|webp)')
+            && fileName.matches('banner-[0-9]+-[0-9]+\\.(png|jpg|webp)')
+          )
+        );
+    }
+
+  }
+}

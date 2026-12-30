@@ -27,6 +27,7 @@ const settingsDB = getDatabase(settingsApp);
 let settingsUser = null;
 let settingsPublicId = null;
 let settingsLoaded = false;
+let settingsFavoritePostId = "";
 let settingsValues = {
     game_experience: "Beginner",
     country: "Not Set",
@@ -96,6 +97,18 @@ async function loadUserSettings() {
         const account = snapshot.exists() ? (snapshot.val() || {}) : {};
         settingsPublicId = String(account.publicId || localStorage.getItem("makiiverse_public_id") || "");
         settingsValues = normalizeSettings(account.profileSettings);
+        settingsFavoritePostId = "";
+        if (/^[0-9]{9}$/.test(settingsPublicId)) {
+            try {
+                const publicProfileSnapshot = await get(ref(settingsDB, "public_users/" + settingsPublicId));
+                if (publicProfileSnapshot.exists()) {
+                    const publicProfile = publicProfileSnapshot.val() || {};
+                    settingsFavoritePostId = String(publicProfile.favoritePostId || "");
+                }
+            } catch (favoriteReadError) {
+                console.warn("Could not read the current profile memo settings:", favoriteReadError);
+            }
+        }
         updateWutLinkedState(account.linkedAccounts && account.linkedAccounts.wut);
 
         const comment = settingsElement("maki-profile-comment");
@@ -237,6 +250,156 @@ async function saveProfileComment() {
 }
 
 
+function escapeMemoPickerHTML(value) {
+    return String(value ?? "").replace(/[&<>"']/g, function(char) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+    });
+}
+
+function getMemoPickerImage(post) {
+    if (!post || typeof post !== "object") return "";
+    const candidates = [post.imagenAdjunta, post.contenido];
+    for (const candidate of candidates) {
+        const value = String(candidate || "").trim();
+        if (/^data:image\/(?:png|jpe?g|webp|gif);base64,/i.test(value)) return value;
+        if (/^https:\/\/[^\s"'<>]+$/i.test(value)) return value;
+    }
+    return "";
+}
+
+function closeFavoritePostPicker() {
+    const modal = settingsElement("maki-profile-memo-picker");
+    if (modal) {
+        modal.hidden = true;
+        modal.setAttribute("aria-hidden", "true");
+    }
+}
+
+async function openFavoritePostPicker() {
+    const modal = settingsElement("maki-profile-memo-picker");
+    const list = settingsElement("maki-profile-memo-picker-list");
+    const clearButton = settingsElement("maki-profile-memo-clear");
+    if (!modal || !list) return;
+
+    const user = settingsAuth.currentUser || settingsUser;
+    if (!user) {
+        setSettingsFeedback("Sign in before choosing a Favorite Post.", true);
+        return;
+    }
+
+    if (!settingsPublicId || !/^[0-9]{9}$/.test(settingsPublicId)) {
+        await loadUserSettings();
+    }
+    if (!settingsPublicId || !/^[0-9]{9}$/.test(settingsPublicId)) {
+        setSettingsFeedback("Your public Profile ID is not ready yet. Open Your Profile and try again.", true);
+        return;
+    }
+
+    modal.hidden = false;
+    modal.setAttribute("aria-hidden", "false");
+    list.innerHTML = '<div class="maki-public-empty">Loading your image posts…</div>';
+
+    if (clearButton) clearButton.disabled = !settingsFavoritePostId;
+
+    try {
+        const [postsSnapshot, publicSnapshot] = await Promise.all([
+            get(ref(settingsDB, "posts")),
+            get(ref(settingsDB, "public_users/" + settingsPublicId))
+        ]);
+
+        if (publicSnapshot.exists()) {
+            settingsFavoritePostId = String(publicSnapshot.val().favoritePostId || "");
+        }
+        if (clearButton) clearButton.disabled = !settingsFavoritePostId;
+
+        const posts = [];
+        if (postsSnapshot.exists()) {
+            postsSnapshot.forEach(function(child) {
+                const post = child.val() || {};
+                const image = getMemoPickerImage(post);
+                if (String(post.uid || "") === user.uid && image) {
+                    posts.push({ id: child.key, post: post, image: image });
+                }
+            });
+        }
+        posts.sort(function(a, b) {
+            return Number(b.post.createdAt || 0) - Number(a.post.createdAt || 0);
+        });
+
+        if (!posts.length) {
+            list.innerHTML = '<div class="maki-profile-memo-empty">You have not published an image post yet.<small>Publish a drawing or attach an image to one of your posts, then choose it here.</small></div>';
+            return;
+        }
+
+        list.innerHTML = posts.map(function(item) {
+            const post = item.post;
+            const isCurrent = item.id === settingsFavoritePostId;
+            const date = String(post.fecha || "");
+            const description = String(post.tipo === "dibujo" ? "Drawing" : (post.contenido || "Image post")).replace(/^data:image\/.*/, "Image post").slice(0, 85);
+            return '<button type="button" class="maki-profile-memo-choice' + (isCurrent ? ' selected' : '') + '" data-profile-memo-choice="' + escapeMemoPickerHTML(item.id) + '">' +
+                '<span class="maki-profile-memo-choice-image"><img src="' + escapeMemoPickerHTML(item.image) + '" alt="" loading="lazy"></span>' +
+                '<span class="maki-profile-memo-choice-copy"><strong>' + escapeMemoPickerHTML(description || "Image post") + '</strong><small>' + escapeMemoPickerHTML(date) + '</small></span>' +
+                '<span class="maki-profile-memo-choice-status">' + (isCurrent ? 'CURRENT' : 'SET') + '</span>' +
+                '</button>';
+        }).join("");
+    } catch (error) {
+        console.error("Could not load image posts for Profile Memo:", error);
+        list.innerHTML = '<div class="maki-profile-memo-empty error">Could not load your image posts. Please try again.</div>';
+    }
+}
+
+async function saveFavoritePost(postId) {
+    const user = settingsAuth.currentUser || settingsUser;
+    if (!user) throw new Error("Sign in before choosing a Favorite Post.");
+    if (!settingsPublicId || !/^[0-9]{9}$/.test(settingsPublicId)) {
+        await loadUserSettings();
+    }
+    if (!settingsPublicId || !/^[0-9]{9}$/.test(settingsPublicId)) {
+        throw new Error("Your public Profile ID is not ready yet.");
+    }
+
+    const postSnapshot = await get(ref(settingsDB, "posts/" + postId));
+    if (!postSnapshot.exists()) throw new Error("That post is no longer available.");
+    const post = postSnapshot.val() || {};
+    if (String(post.uid || "") !== user.uid || !getMemoPickerImage(post)) {
+        throw new Error("You can only feature an image post published by your own account.");
+    }
+
+    await update(ref(settingsDB, "public_users/" + settingsPublicId), {
+        favoritePostId: postId
+    });
+    settingsFavoritePostId = String(postId);
+
+    if (typeof window.actualizarMakiProfileMemo === "function") {
+        await window.actualizarMakiProfileMemo(settingsFavoritePostId);
+    }
+    closeFavoritePostPicker();
+    setSettingsFeedback("Favorite Post updated.", false);
+}
+
+async function clearFavoritePost() {
+    const user = settingsAuth.currentUser || settingsUser;
+    if (!user || !settingsPublicId) return;
+    await update(ref(settingsDB, "public_users/" + settingsPublicId), {
+        favoritePostId: null
+    });
+    settingsFavoritePostId = "";
+    if (typeof window.actualizarMakiProfileMemo === "function") {
+        await window.actualizarMakiProfileMemo("");
+    }
+    closeFavoritePostPicker();
+    setSettingsFeedback("Favorite Post removed.", false);
+}
+
+window.setMakiProfileMemoFromPost = async function(postId) {
+    try {
+        await saveFavoritePost(String(postId || ""));
+    } catch (error) {
+        console.error("Could not set Profile Memo from post:", error);
+        window.alert(error.message || "Could not update your Profile Memo.");
+    }
+};
+
 function updateWutLinkedState(linkedAccount) {
     const button = settingsElement("maki-wut-link-open");
     const note = document.querySelector(".maki-setting-wut .maki-settings-note");
@@ -350,6 +513,47 @@ function initializeSettingsUI() {
     const saveButton = settingsElement("maki-profile-comment-save");
     if (saveButton) saveButton.addEventListener("click", saveProfileComment);
 
+    const favoriteOpen = settingsElement("maki-favorite-post-open");
+    if (favoriteOpen) favoriteOpen.addEventListener("click", openFavoritePostPicker);
+
+    document.addEventListener("click", function(event) {
+        const postButton = event.target.closest("[data-profile-memo-post]");
+        if (!postButton || postButton.classList.contains("is-current")) return;
+        const postId = String(postButton.getAttribute("data-profile-memo-post") || "");
+        if (!postId) return;
+        postButton.disabled = true;
+        saveFavoritePost(postId).catch(function(error) {
+            console.error("Could not set Profile Memo from the post list:", error);
+            window.alert(error.message || "Could not update your Profile Memo.");
+        }).finally(function() {
+            postButton.disabled = false;
+        });
+    });
+
+    const favoriteList = settingsElement("maki-profile-memo-picker-list");
+    if (favoriteList) favoriteList.addEventListener("click", function(event) {
+        const choice = event.target.closest("[data-profile-memo-choice]");
+        if (!choice) return;
+        const postId = String(choice.getAttribute("data-profile-memo-choice") || "");
+        if (!postId) return;
+        choice.disabled = true;
+        saveFavoritePost(postId).catch(function(error) {
+            console.error("Could not save Favorite Post:", error);
+            setSettingsFeedback(error.message || "Could not save Favorite Post.", true);
+            choice.disabled = false;
+        });
+    });
+    const favoriteClear = settingsElement("maki-profile-memo-clear");
+    if (favoriteClear) favoriteClear.addEventListener("click", function() {
+        clearFavoritePost().catch(function(error) {
+            console.error("Could not remove Favorite Post:", error);
+            setSettingsFeedback(error.message || "Could not remove Favorite Post.", true);
+        });
+    });
+    document.querySelectorAll("[data-close-profile-memo-picker]").forEach(function(node) {
+        node.addEventListener("click", closeFavoritePostPicker);
+    });
+
     const wutOpen = settingsElement("maki-wut-link-open");
     if (wutOpen) wutOpen.addEventListener("click", openWutLinkScreen);
     const wutForm = settingsElement("maki-wut-link-form");
@@ -377,6 +581,8 @@ function initializeSettingsUI() {
         if (event.key === "Escape" && modal && !modal.hidden) closeSettingsModal();
         const wutScreen = settingsElement("maki-wut-link-screen");
         if (event.key === "Escape" && wutScreen && !wutScreen.hidden) closeWutLinkScreen();
+        const favoritePicker = settingsElement("maki-profile-memo-picker");
+        if (event.key === "Escape" && favoritePicker && !favoritePicker.hidden) closeFavoritePostPicker();
     });
 }
 

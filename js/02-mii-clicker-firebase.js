@@ -130,12 +130,6 @@ const syncElement =
     );
 
 
-const statusElement =
-    document.getElementById(
-        "mii-clicker-status"
-    );
-
-
 const weekLabelElement =
     document.getElementById(
         "mii-clicker-week-label"
@@ -157,6 +151,18 @@ const openRankingButton =
 const weeklyPageWeekElement =
     document.getElementById("mii-clicker-week-range-label");
 
+const weeklyChampionPanel = document.getElementById("mii-clicker-weekly-champion");
+const weeklyChampionMii = document.getElementById("mii-clicker-champion-mii");
+const weeklyChampionTitle = document.getElementById("mii-clicker-champion-title");
+const weeklyChampionWeek = document.getElementById("mii-clicker-champion-week");
+const weeklyChampionScore = document.getElementById("mii-clicker-champion-score");
+const weeklyChampionMessage = document.getElementById("mii-clicker-champion-message");
+const weeklyChampionEditor = document.getElementById("mii-clicker-champion-editor");
+const weeklyChampionMessageInput = document.getElementById("mii-clicker-champion-message-input");
+const weeklyChampionMessageCount = document.getElementById("mii-clicker-champion-message-count");
+const weeklyChampionSaveButton = document.getElementById("mii-clicker-champion-save");
+const weeklyChampionSaveStatus = document.getElementById("mii-clicker-champion-save-status");
+
 
 
 /* ============================================================
@@ -169,6 +175,11 @@ let firebaseUser =
 
 let playerPNID =
     "";
+
+let playerIdentityType = "pnid";
+let playerMiiName = "";
+let rankingRenderSequence = 0;
+const rankingMiiNameCache = Object.create(null);
 
 
 let playerReference =
@@ -185,6 +196,15 @@ let currentWeekStart =
 
 let currentWeekKey =
     formatDateKey(currentWeekStart);
+
+
+/* The spotlight celebrates the last fully completed Monday–Sunday UTC week. */
+let previousWeekStart = new Date(currentWeekStart.getTime());
+previousWeekStart.setUTCDate(previousWeekStart.getUTCDate() - 7);
+let previousWeekKey = formatDateKey(previousWeekStart);
+let currentWeeklyChampion = null;
+let weeklyChampionRenderSignature = "";
+let weeklyChampionSaveInProgress = false;
 
 
 let localScore =
@@ -302,19 +322,65 @@ function getValidPlayerPNID(value) {
 }
 
 
+function normalizeIdentityType(value, fallback) {
+    var identityType = String(value || "").trim().toLowerCase();
+    if (identityType === "nnid" || identityType === "pnid") return identityType;
+    return fallback || "pnid";
+}
+
+function getCurrentIdentityType(user) {
+    var savedType = String(
+        localStorage.getItem("makiiverse_login_method") ||
+        localStorage.getItem("makiiverse_mii_source") ||
+        ""
+    ).trim().toLowerCase();
+
+    if (savedType === "nnid" || savedType === "pnid") return savedType;
+    var email = String(user && user.email || "").toLowerCase();
+    return email.endsWith("@nnid.makiiverse.com") ? "nnid" : "pnid";
+}
+
+function getRankingIdentityType(weeklyPlayer, lifetimePlayer, uid) {
+    weeklyPlayer = weeklyPlayer || {};
+    lifetimePlayer = lifetimePlayer || {};
+
+    if (firebaseUser && uid === firebaseUser.uid) return playerIdentityType;
+
+    var savedType = weeklyPlayer.identityType || lifetimePlayer.identityType;
+    if (savedType) return normalizeIdentityType(savedType, "pnid");
+
+    var candidateId = getValidPlayerPNID(weeklyPlayer.identityId || weeklyPlayer.nnid || weeklyPlayer.pnid ||
+        lifetimePlayer.identityId || lifetimePlayer.nnid || lifetimePlayer.pnid);
+    var savedNNID = getValidPlayerPNID(weeklyPlayer.nnid || lifetimePlayer.nnid);
+    if (candidateId && savedNNID && candidateId.toLowerCase() === savedNNID.toLowerCase()) return "nnid";
+
+    // Legacy Mii Clicker records stored PNIDs only. New NNID records write identityType.
+    return "pnid";
+}
+
 function resolveRankingPNID(weeklyPlayer, lifetimePlayer, uid) {
     weeklyPlayer = weeklyPlayer || {};
     lifetimePlayer = lifetimePlayer || {};
 
-    /* Always prefer the authenticated session PNID for the current player. */
+    /* Always prefer the authenticated session identity for the current player. */
     if (firebaseUser && uid === firebaseUser.uid) {
-        var sessionPNID = getValidPlayerPNID(playerPNID);
-        if (sessionPNID) {
-            return sessionPNID;
-        }
+        var sessionIdentity = getValidPlayerPNID(playerPNID);
+        if (sessionIdentity) return sessionIdentity;
     }
 
-    return getValidPlayerPNID(weeklyPlayer.pnid)
+    var identityType = getRankingIdentityType(weeklyPlayer, lifetimePlayer, uid);
+    if (identityType === "nnid") {
+        return getValidPlayerPNID(weeklyPlayer.nnid)
+            || getValidPlayerPNID(lifetimePlayer.nnid)
+            || getValidPlayerPNID(weeklyPlayer.identityId)
+            || getValidPlayerPNID(lifetimePlayer.identityId)
+            || getValidPlayerPNID(weeklyPlayer.pnid)
+            || getValidPlayerPNID(lifetimePlayer.pnid);
+    }
+
+    return getValidPlayerPNID(weeklyPlayer.identityId)
+        || getValidPlayerPNID(lifetimePlayer.identityId)
+        || getValidPlayerPNID(weeklyPlayer.pnid)
         || getValidPlayerPNID(lifetimePlayer.pnid)
         || getValidPlayerPNID(weeklyPlayer.PNID)
         || getValidPlayerPNID(lifetimePlayer.PNID)
@@ -322,8 +388,64 @@ function resolveRankingPNID(weeklyPlayer, lifetimePlayer, uid) {
         || getValidPlayerPNID(lifetimePlayer.email);
 }
 
+async function fetchMiiName(identifier, identityType) {
+    var cleanIdentifier = getValidPlayerPNID(identifier);
+    if (!cleanIdentifier) return "";
 
-function buildPlayerMiiRenderURL(pnid, width, viewType, expression) {
+    var apiId = normalizeIdentityType(identityType, "pnid") === "nnid" ? "0" : "1";
+    var cacheKey = cleanIdentifier.toLowerCase() + "|api=" + apiId;
+    if (Object.prototype.hasOwnProperty.call(rankingMiiNameCache, cacheKey)) {
+        return rankingMiiNameCache[cacheKey];
+    }
+
+    var request = (async function () {
+        try {
+            var response = await fetch(
+                "https://mii-unsecure.ariankordi.net/mii_data/" + encodeURIComponent(cleanIdentifier) +
+                "?api_id=" + apiId
+            );
+            if (!response.ok) return "";
+            var data = await response.json();
+            var name = data && (data.name || data.miiName || (data.mii && data.mii.name));
+            return typeof name === "string" && name.trim() ? name.trim() : "";
+        } catch (error) {
+            console.warn("[Mii Clicker] Could not resolve Mii name for " + cleanIdentifier + ":", error);
+            return "";
+        }
+    })();
+
+    rankingMiiNameCache[cacheKey] = request;
+    var resolvedName = await request;
+    rankingMiiNameCache[cacheKey] = resolvedName;
+    return resolvedName;
+}
+
+async function hydrateRankingPlayers(players) {
+    await Promise.all((players || []).map(async function (player) {
+        if (!player || Number(player.clicks || 0) <= 0) {
+            if (player) {
+                player.miiName = "dummy";
+                player.miiAvailable = false;
+            }
+            return;
+        }
+
+        var identifier = getValidPlayerPNID(player.pnid);
+        if (!identifier) {
+            player.miiName = "dummy";
+            player.miiAvailable = false;
+            return;
+        }
+
+        if (player.miiName && player.miiAvailable === true) return;
+
+        var resolvedName = await fetchMiiName(identifier, player.identityType);
+        player.miiName = resolvedName || "dummy";
+        player.miiAvailable = Boolean(resolvedName);
+    }));
+}
+
+function buildPlayerMiiRenderURL(pnid, width, viewType, expression, identityType) {
     var validPNID = getValidPlayerPNID(pnid);
     if (!validPNID) {
         return "";
@@ -332,11 +454,13 @@ function buildPlayerMiiRenderURL(pnid, width, viewType, expression) {
     var renderWidth = Number(width) || 270;
     var renderType = viewType || "face";
 
+    var apiId = normalizeIdentityType(identityType, "pnid") === "nnid" ? 0 : 1;
+
     var renderURL = "https://mii-unsecure.ariankordi.net/miis/image.png"
         + "?nnid=" + encodeURIComponent(validPNID)
         + "&type=" + encodeURIComponent(renderType)
         + "&width=" + encodeURIComponent(renderWidth)
-        + "&api_id=1";
+        + "&api_id=" + apiId;
 
     /* Only the dedicated top-three display requests a happy expression. */
     if (expression) {
@@ -347,25 +471,29 @@ function buildPlayerMiiRenderURL(pnid, width, viewType, expression) {
 }
 
 
-function attachPlayerMiiRender(container, player, width, viewType, expression) {
-    if (!container) {
-        return null;
-    }
+function attachPlayerMiiRender(container, player, width, viewType, expression, onUnavailable) {
+    if (!container) return null;
 
     container.innerHTML = "";
     container.style.backgroundImage = "url('img/games/Dummy_mii_user.png')";
 
-    var pnid = player && getValidPlayerPNID(player.pnid);
-    var renderURL = buildPlayerMiiRenderURL(pnid, width, viewType, expression);
+    var identifier = player && getValidPlayerPNID(player.pnid);
+    if (!player || Number(player.clicks || 0) <= 0 || player.miiAvailable !== true || !player.miiName || !identifier) {
+        container.setAttribute("data-mii-render", "unavailable");
+        if (typeof onUnavailable === "function") onUnavailable();
+        return null;
+    }
 
+    var renderURL = buildPlayerMiiRenderURL(identifier, width, viewType, expression, player.identityType);
     if (!renderURL) {
         container.setAttribute("data-mii-render", "unavailable");
+        if (typeof onUnavailable === "function") onUnavailable();
         return null;
     }
 
     var image = document.createElement("img");
     image.className = "mii-clicker-render-image";
-    image.alt = pnid ? "Mii de " + pnid : "Mii player";
+    image.alt = "Mii de " + (player.miiName || identifier);
     image.loading = "lazy";
     image.decoding = "async";
     image.referrerPolicy = "no-referrer";
@@ -380,9 +508,8 @@ function attachPlayerMiiRender(container, player, width, viewType, expression) {
         image.onerror = null;
         container.style.backgroundImage = "url('img/games/Dummy_mii_user.png')";
         container.setAttribute("data-mii-render", "fallback");
-        if (image.parentNode === container) {
-            container.removeChild(image);
-        }
+        if (image.parentNode === container) container.removeChild(image);
+        if (typeof onUnavailable === "function") onUnavailable();
     };
 
     container.appendChild(image);
@@ -481,6 +608,23 @@ function formatWeekLabel() {
 }
 
 
+function formatWeekRangeForDate(startDate) {
+    var end = new Date(startDate.getTime());
+    end.setUTCDate(end.getUTCDate() + 6);
+    try {
+        var formatter = new Intl.DateTimeFormat("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+            timeZone: "UTC"
+        });
+        return formatter.format(startDate) + " – " + formatter.format(end);
+    } catch (error) {
+        return formatDateKey(startDate) + " – " + formatDateKey(end);
+    }
+}
+
+
 if (weekLabelElement) {
     weekLabelElement.textContent = formatWeekLabel();
 }
@@ -503,12 +647,6 @@ onValue(
     function (snapshot) {
         databaseConnected = snapshot.val() === true;
 
-        if (statusElement) {
-            statusElement.textContent = databaseConnected
-                ? (databaseReady ? "ONLINE" : "ONLINE · CHECKING ACCESS")
-                : "OFFLINE";
-        }
-
         if (databaseConnected) {
             if (firebaseUser && playerPNID && !databaseReady) {
                 connectOnlinePlayer();
@@ -528,7 +666,6 @@ onValue(
         databaseConnected = false;
         databaseReady = false;
         console.error("[Mii Clicker] Connection monitor error:", error);
-        if (statusElement) statusElement.textContent = "ERROR";
         if (rankElement) rankElement.textContent = "Unavailable";
         if (syncElement) syncElement.textContent = explainDatabaseError(error);
     }
@@ -638,7 +775,9 @@ function loadPlayerMii() {
     var miiURL = buildPlayerMiiRenderURL(
         playerPNID,
         270,
-        "all_body"
+        "all_body",
+        null,
+        playerIdentityType
     );
 
     miiImage.onerror = function () {
@@ -795,9 +934,6 @@ async function connectOnlinePlayer() {
             console.error("[Mii Clicker] Connection/init error during " + operation + ":", error && error.originalError ? error.originalError : error);
 
             if (clickButton) clickButton.disabled = false;
-            if (statusElement) statusElement.textContent = /permission_denied|permission-denied/i.test(String(error && (error.code + " " + error.message)))
-                ? "ONLINE · RULES ERROR"
-                : "ONLINE · INIT ERROR";
             if (rankElement) {
                 rankElement.textContent = /permission_denied|permission-denied/i.test(String(error && (error.code + " " + error.message)))
                     ? "Rules need update"
@@ -830,6 +966,45 @@ async function loadOnlinePlayer() {
         "mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid
     );
 
+    var accountData = {};
+    try {
+        var accountSnapshot = await get(ref(miiClickerDB, "users/" + firebaseUser.uid));
+        accountData = accountSnapshot.exists() ? (accountSnapshot.val() || {}) : {};
+    }
+    catch (error) {
+        // The account owner normally has access to their private account record.
+        // If older Firebase rules prevent this optional read, retain session metadata.
+        console.warn("[Mii Clicker] Could not read private identity metadata:", error);
+    }
+
+    playerIdentityType = normalizeIdentityType(accountData.identityType, getCurrentIdentityType(firebaseUser));
+    var accountIdentity = playerIdentityType === "nnid"
+        ? (accountData.nnid || accountData.pnid || playerPNID)
+        : (accountData.pnid || playerPNID);
+    playerPNID = getValidPlayerPNID(accountIdentity) || playerPNID;
+    playerMiiName = String(
+        accountData.miiName ||
+        (playerIdentityType === "nnid" ? accountData.nnidMiiName : "") ||
+        ""
+    ).trim();
+    if (!playerMiiName) {
+        playerMiiName = await fetchMiiName(playerPNID, playerIdentityType);
+    }
+
+    if (pnidElement) {
+        pnidElement.textContent = (playerIdentityType === "nnid" ? "NNID: " : "PNID: ") + playerPNID;
+    }
+    loadPlayerMii();
+
+    var playerMetadata = {
+        uid: firebaseUser.uid,
+        pnid: playerPNID,
+        identityId: playerPNID,
+        identityType: playerIdentityType,
+        miiName: playerMiiName,
+        miiAvailable: Boolean(playerMiiName)
+    };
+
     var lifetimeSnapshot;
     try {
         lifetimeSnapshot = await get(playerReference);
@@ -840,19 +1015,15 @@ async function loadOnlinePlayer() {
 
     try {
         if (!lifetimeSnapshot.exists()) {
-            await set(playerReference, {
-                uid: firebaseUser.uid,
-                pnid: playerPNID,
+            await set(playerReference, Object.assign({}, playerMetadata, {
                 clicks: 0,
                 updatedAt: serverTimestamp()
-            });
+            }));
         }
         else {
-            await update(playerReference, {
-                uid: firebaseUser.uid,
-                pnid: playerPNID,
+            await update(playerReference, Object.assign({}, playerMetadata, {
                 updatedAt: serverTimestamp()
-            });
+            }));
         }
     }
     catch (error) {
@@ -876,13 +1047,11 @@ async function loadOnlinePlayer() {
     remoteWeeklyScore = Math.floor(remoteWeeklyScore);
 
     try {
-        await update(weeklyReference, {
-            uid: firebaseUser.uid,
-            pnid: playerPNID,
+        await update(weeklyReference, Object.assign({}, playerMetadata, {
             clicks: remoteWeeklyScore,
             weekStart: currentWeekKey,
             updatedAt: serverTimestamp()
-        });
+        }));
     }
     catch (error) {
         throw withDatabaseOperation(error, "creating/updating mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid);
@@ -1132,11 +1301,19 @@ async function savePendingClicks() {
         updates["mii_clicker/" + firebaseUser.uid + "/clicks"] = increment(amount);
         updates["mii_clicker/" + firebaseUser.uid + "/uid"] = firebaseUser.uid;
         updates["mii_clicker/" + firebaseUser.uid + "/pnid"] = playerPNID;
+        updates["mii_clicker/" + firebaseUser.uid + "/identityId"] = playerPNID;
+        updates["mii_clicker/" + firebaseUser.uid + "/identityType"] = playerIdentityType;
+        updates["mii_clicker/" + firebaseUser.uid + "/miiName"] = playerMiiName;
+        updates["mii_clicker/" + firebaseUser.uid + "/miiAvailable"] = Boolean(playerMiiName);
         updates["mii_clicker/" + firebaseUser.uid + "/updatedAt"] = serverTimestamp();
 
         updates["mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid + "/clicks"] = increment(amount);
         updates["mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid + "/uid"] = firebaseUser.uid;
         updates["mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid + "/pnid"] = playerPNID;
+        updates["mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid + "/identityId"] = playerPNID;
+        updates["mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid + "/identityType"] = playerIdentityType;
+        updates["mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid + "/miiName"] = playerMiiName;
+        updates["mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid + "/miiAvailable"] = Boolean(playerMiiName);
         updates["mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid + "/weekStart"] = currentWeekKey;
         updates["mii_clicker_weekly/" + currentWeekKey + "/" + firebaseUser.uid + "/updatedAt"] = serverTimestamp();
 
@@ -1177,6 +1354,158 @@ async function savePendingClicks() {
    ============================================================
    ============================================================ */
 
+/* ============================================================
+   WEEKLY CHAMPION SPOTLIGHT
+   The champion is calculated from the previous completed UTC week.
+   The winner can edit only their own weekly record's message field.
+   ============================================================ */
+function renderWeeklyChampion(previousWeekSnapshot, lifetimeSnapshot) {
+    if (!weeklyChampionPanel || !previousWeekSnapshot) {
+        return;
+    }
+
+    var weeklyData = previousWeekSnapshot.exists() ? (previousWeekSnapshot.val() || {}) : {};
+    var lifetimeData = lifetimeSnapshot && lifetimeSnapshot.exists()
+        ? (lifetimeSnapshot.val() || {})
+        : {};
+    var candidates = [];
+
+    Object.keys(weeklyData).forEach(function (uid) {
+        var weeklyPlayer = weeklyData[uid] || {};
+        var clicks = Number(weeklyPlayer.clicks || 0);
+        if (!Number.isFinite(clicks) || clicks <= 0) {
+            return;
+        }
+
+        var lifetimePlayer = lifetimeData[uid] || {};
+        candidates.push({
+            uid: uid,
+            pnid: resolveRankingPNID(weeklyPlayer, lifetimePlayer, uid) || "Unknown",
+            identityType: getRankingIdentityType(weeklyPlayer, lifetimePlayer, uid),
+            miiName: String(weeklyPlayer.miiName || lifetimePlayer.miiName || "").trim(),
+            miiAvailable: weeklyPlayer.miiAvailable === true || lifetimePlayer.miiAvailable === true,
+            clicks: Math.floor(clicks),
+            championMessage: typeof weeklyPlayer.championMessage === "string"
+                ? weeklyPlayer.championMessage.slice(0, 160)
+                : ""
+        });
+    });
+
+    candidates.sort(function (a, b) {
+        if (b.clicks !== a.clicks) {
+            return b.clicks - a.clicks;
+        }
+        return String(a.pnid).localeCompare(String(b.pnid));
+    });
+
+    currentWeeklyChampion = candidates.length ? candidates[0] : null;
+    var renderSignature = currentWeeklyChampion
+        ? [currentWeeklyChampion.uid, currentWeeklyChampion.pnid, currentWeeklyChampion.clicks, currentWeeklyChampion.championMessage].join("\u001f")
+        : "no-weekly-champion";
+    if (renderSignature === weeklyChampionRenderSignature) {
+        return;
+    }
+    weeklyChampionRenderSignature = renderSignature;
+
+    if (weeklyChampionWeek) {
+        weeklyChampionWeek.textContent = "LAST WEEK · " + formatWeekRangeForDate(previousWeekStart) + " · UTC";
+    }
+
+    if (!currentWeeklyChampion) {
+        if (weeklyChampionTitle) weeklyChampionTitle.textContent = "No champion yet";
+        if (weeklyChampionScore) weeklyChampionScore.textContent = "No clicks were recorded during the previous week.";
+        if (weeklyChampionMessage) weeklyChampionMessage.textContent = "The first weekly champion will be celebrated here.";
+        if (weeklyChampionMii) {
+            weeklyChampionMii.innerHTML = '<img src="img/games/Dummy_mii_user.png" alt="" aria-hidden="true">';
+            weeklyChampionMii.setAttribute("data-mii-render", "empty");
+        }
+        if (weeklyChampionEditor) weeklyChampionEditor.hidden = true;
+        return;
+    }
+
+    if (weeklyChampionTitle) {
+        weeklyChampionTitle.textContent = getValidPlayerPNID(currentWeeklyChampion.pnid) || "Weekly champion";
+    }
+    if (weeklyChampionScore) {
+        weeklyChampionScore.textContent = formatNumber(currentWeeklyChampion.clicks) + " clicks · 1st place";
+    }
+    if (weeklyChampionMii) {
+        attachPlayerMiiRender(weeklyChampionMii, currentWeeklyChampion, 600, "all_body", "happy");
+        weeklyChampionMii.setAttribute("aria-label", "Weekly champion Mii for " + (getValidPlayerPNID(currentWeeklyChampion.pnid) || "the winner"));
+    }
+
+    var savedMessage = String(currentWeeklyChampion.championMessage || "").trim();
+    if (weeklyChampionMessage) {
+        weeklyChampionMessage.textContent = savedMessage || "This Mii hasn't posted a message yet.";
+        weeklyChampionMessage.classList.toggle("has-message", Boolean(savedMessage));
+    }
+
+    var isChampion = Boolean(firebaseUser && firebaseUser.uid === currentWeeklyChampion.uid);
+    if (weeklyChampionEditor) {
+        weeklyChampionEditor.hidden = !isChampion;
+    }
+    if (weeklyChampionMessageInput) {
+        weeklyChampionMessageInput.disabled = !isChampion || weeklyChampionSaveInProgress;
+        weeklyChampionMessageInput.maxLength = 160;
+        if (document.activeElement !== weeklyChampionMessageInput || weeklyChampionMessageInput.dataset.championUid !== currentWeeklyChampion.uid) {
+            weeklyChampionMessageInput.value = savedMessage;
+        }
+        weeklyChampionMessageInput.dataset.championUid = currentWeeklyChampion.uid;
+        if (weeklyChampionMessageCount) {
+            weeklyChampionMessageCount.textContent = weeklyChampionMessageInput.value.length + " / 160";
+        }
+    }
+}
+
+async function saveWeeklyChampionMessage() {
+    if (!firebaseUser || !currentWeeklyChampion || firebaseUser.uid !== currentWeeklyChampion.uid || weeklyChampionSaveInProgress) {
+        return;
+    }
+
+    var message = String(weeklyChampionMessageInput && weeklyChampionMessageInput.value || "").trim();
+    if (message.length > 160) {
+        if (weeklyChampionSaveStatus) weeklyChampionSaveStatus.textContent = "Your message must be 160 characters or less.";
+        return;
+    }
+
+    weeklyChampionSaveInProgress = true;
+    if (weeklyChampionSaveButton) weeklyChampionSaveButton.disabled = true;
+    if (weeklyChampionMessageInput) weeklyChampionMessageInput.disabled = true;
+    if (weeklyChampionSaveStatus) weeklyChampionSaveStatus.textContent = "Saving message...";
+
+    try {
+        await update(
+            ref(miiClickerDB, "mii_clicker_weekly/" + previousWeekKey + "/" + firebaseUser.uid),
+            {
+                championMessage: message,
+                championMessageUpdatedAt: serverTimestamp()
+            }
+        );
+        if (weeklyChampionSaveStatus) weeklyChampionSaveStatus.textContent = "Your message has been posted.";
+    } catch (error) {
+        console.error("[Mii Clicker] Could not save weekly champion message:", error);
+        if (weeklyChampionSaveStatus) {
+            weeklyChampionSaveStatus.textContent = explainDatabaseError(error, "saving the weekly champion message");
+        }
+    } finally {
+        weeklyChampionSaveInProgress = false;
+        if (weeklyChampionSaveButton) weeklyChampionSaveButton.disabled = false;
+        if (weeklyChampionMessageInput) weeklyChampionMessageInput.disabled = !(firebaseUser && currentWeeklyChampion && firebaseUser.uid === currentWeeklyChampion.uid);
+    }
+}
+
+if (weeklyChampionMessageInput) {
+    weeklyChampionMessageInput.addEventListener("input", function () {
+        if (weeklyChampionMessageCount) {
+            weeklyChampionMessageCount.textContent = weeklyChampionMessageInput.value.length + " / 160";
+        }
+    });
+}
+if (weeklyChampionSaveButton) {
+    weeklyChampionSaveButton.addEventListener("click", saveWeeklyChampionMessage);
+}
+
+
 function startOnlineRanking() {
 
     if (rankingUnsubscribe) {
@@ -1190,56 +1519,65 @@ function startOnlineRanking() {
     */
     var lifetimePlayersSnapshot = null;
     var weeklyPlayersSnapshot = null;
+    var previousWeekPlayersSnapshot = null;
 
     function renderMergedRanking() {
-        if (!lifetimePlayersSnapshot || !weeklyPlayersSnapshot) {
-            return;
+        if (previousWeekPlayersSnapshot) {
+            renderWeeklyChampion(previousWeekPlayersSnapshot, lifetimePlayersSnapshot);
         }
+        if (!lifetimePlayersSnapshot || !weeklyPlayersSnapshot) return;
 
         var weeklyData = weeklyPlayersSnapshot.val() || {};
         var seen = {};
         var players = [];
 
+        function buildRankingPlayer(uid, weeklyPlayer, lifetimePlayer) {
+            var clicks = Number(weeklyPlayer.clicks || 0);
+            if (!Number.isFinite(clicks) || clicks < 0) clicks = 0;
+            var identityType = getRankingIdentityType(weeklyPlayer, lifetimePlayer, uid);
+            return {
+                uid: uid,
+                pnid: resolveRankingPNID(weeklyPlayer, lifetimePlayer, uid) || "",
+                identityType: identityType,
+                miiName: String(weeklyPlayer.miiName || lifetimePlayer.miiName || "").trim(),
+                miiAvailable: weeklyPlayer.miiAvailable === true || lifetimePlayer.miiAvailable === true,
+                clicks: Math.floor(clicks)
+            };
+        }
+
         lifetimePlayersSnapshot.forEach(function (childSnapshot) {
             var lifetimeData = childSnapshot.val() || {};
             var uid = childSnapshot.key;
             var weeklyPlayer = weeklyData[uid] || {};
-            var resolvedPNID = resolveRankingPNID(weeklyPlayer, lifetimeData, uid);
-            var player = {
-                uid: uid,
-                pnid: resolvedPNID || "Unknown",
-                clicks: Number(weeklyPlayer.clicks || 0)
-            };
+            players.push(buildRankingPlayer(uid, weeklyPlayer, lifetimeData));
             seen[uid] = true;
-            players.push(player);
         });
 
         /* Conserva también cualquier registro semanal sin ficha histórica. */
         Object.keys(weeklyData).forEach(function (uid) {
-            if (seen[uid]) {
-                return;
-            }
-
-            var weeklyPlayer = weeklyData[uid] || {};
-            var resolvedPNID = resolveRankingPNID(weeklyPlayer, {}, uid);
-            var player = {
-                uid: uid,
-                pnid: resolvedPNID || "Unknown",
-                clicks: Number(weeklyPlayer.clicks || 0)
-            };
-            players.push(player);
+            if (seen[uid]) return;
+            players.push(buildRankingPlayer(uid, weeklyData[uid] || {}, {}));
         });
 
         players.sort(function (a, b) {
-            if (b.clicks !== a.clicks) {
-                return b.clicks - a.clicks;
-            }
-
-            return String(a.pnid).localeCompare(String(b.pnid));
+            if (b.clicks !== a.clicks) return b.clicks - a.clicks;
+            return String(a.pnid || "dummy").localeCompare(String(b.pnid || "dummy"));
         });
 
-        renderLeaderboard(players);
-        updatePlayerRank(players);
+        var renderSequence = ++rankingRenderSequence;
+        hydrateRankingPlayers(players).then(function () {
+            if (renderSequence !== rankingRenderSequence) return;
+            renderLeaderboard(players);
+            updatePlayerRank(players);
+        }).catch(function (error) {
+            console.warn("[Mii Clicker] Ranking identity hydration failed:", error);
+            if (renderSequence !== rankingRenderSequence) return;
+            players.forEach(function (player) {
+                if (!player.miiAvailable) player.miiName = "dummy";
+            });
+            renderLeaderboard(players);
+            updatePlayerRank(players);
+        });
     }
 
     function showRankingError(error, operation) {
@@ -1249,9 +1587,6 @@ function startOnlineRanking() {
         if (rankElement && !databaseReady) {
             rankElement.textContent = "Leaderboard unavailable";
         }
-        if (statusElement) statusElement.textContent = /permission_denied|permission-denied/i.test(String(error && (error.code + " " + error.message)))
-            ? "ONLINE · READ RULES ERROR"
-            : "ONLINE · READ ERROR";
         if (syncElement) {
             syncElement.textContent = persistentSyncError;
         }
@@ -1285,9 +1620,22 @@ function startOnlineRanking() {
         function (error) { showRankingError(error, "reading mii_clicker_weekly/" + currentWeekKey); }
     );
 
+    var stopPreviousWeekListener = onValue(
+        ref(miiClickerDB, "mii_clicker_weekly/" + previousWeekKey),
+        function (snapshot) {
+            previousWeekPlayersSnapshot = snapshot;
+            renderWeeklyChampion(previousWeekPlayersSnapshot, lifetimePlayersSnapshot);
+        },
+        function (error) {
+            console.error("[Mii Clicker] Could not load previous week's champion:", error);
+            if (weeklyChampionScore) weeklyChampionScore.textContent = "The previous week's champion could not be loaded.";
+        }
+    );
+
     rankingUnsubscribe = function () {
         stopLifetimeListener();
         stopWeeklyListener();
+        stopPreviousWeekListener();
     };
 }
 
@@ -1338,7 +1686,9 @@ function renderWeeklyPodium(players) {
                 avatar.style.backgroundImage = "url('img/games/Dummy_mii_user.png')";
                 avatar.removeAttribute("data-mii-render");
             }
-            if (name) name.textContent = "Waiting for player";
+            if (name) name.textContent = "dummy";
+            var emptyIdentity = card.querySelector(".weekly-ranking-podium-identity");
+            if (emptyIdentity) emptyIdentity.textContent = "";
             if (score) score.textContent = "No score yet";
             card.classList.add("is-empty");
             return;
@@ -1347,21 +1697,25 @@ function renderWeeklyPodium(players) {
         card.classList.remove("is-empty");
         card.setAttribute("data-player-uid", player.uid || "");
 
-        if (avatar) {
-            /* High-resolution portrait + native FFL happy expression. */
-            var podiumImage = attachPlayerMiiRender(avatar, player, 600, "face", "happy");
-            if (podiumImage) {
-                podiumImage.loading = "eager";
-            }
-            avatar.setAttribute("aria-label", "Happy Mii for " + (getValidPlayerPNID(player.pnid) || "weekly podium player"));
+        var podiumIdentity = card.querySelector(".weekly-ranking-podium-identity");
+        function markPodiumMiiUnavailable() {
+            if (name) name.textContent = "dummy";
+            if (podiumIdentity) podiumIdentity.textContent = "";
         }
 
-        if (name) {
-            name.textContent = getValidPlayerPNID(player.pnid) || "Unknown PNID";
+        if (avatar) {
+            var podiumImage = attachPlayerMiiRender(avatar, player, 600, "face", "happy", markPodiumMiiUnavailable);
+            if (podiumImage) podiumImage.loading = "eager";
+            avatar.setAttribute("aria-label", player.miiAvailable ? "Mii de " + player.miiName : "Dummy Mii");
         }
-        if (score) {
-            score.textContent = formatNumber(player.clicks) + " clicks";
+
+        if (name) name.textContent = player.miiAvailable ? player.miiName : "dummy";
+        if (podiumIdentity) {
+            podiumIdentity.textContent = player.miiAvailable
+                ? player.identityType.toUpperCase() + ": " + (getValidPlayerPNID(player.pnid) || "")
+                : "";
         }
+        if (score) score.textContent = formatNumber(player.clicks) + " clicks";
     });
 }
 
@@ -1398,20 +1752,31 @@ function renderRemainingPlayers(players) {
 
         var avatar = document.createElement("div");
         avatar.className = "mii-clicker-rank-row-avatar";
-        attachPlayerMiiRender(avatar, player, 120, "face");
 
         var identity = document.createElement("div");
         identity.className = "mii-clicker-rank-row-identity";
 
         var name = document.createElement("strong");
         name.className = "mii-clicker-rank-row-pnid";
-        name.textContent = getValidPlayerPNID(player.pnid) || "Unknown PNID";
+        name.textContent = player.miiAvailable ? player.miiName : "dummy";
+
+        var identifier = document.createElement("span");
+        identifier.className = "mii-clicker-rank-row-identifier";
+        identifier.textContent = player.miiAvailable
+            ? player.identityType.toUpperCase() + ": " + (getValidPlayerPNID(player.pnid) || "")
+            : "";
 
         var caption = document.createElement("span");
         caption.className = "mii-clicker-rank-row-caption";
         caption.textContent = "This week's score";
 
+        attachPlayerMiiRender(avatar, player, 120, "face", null, function () {
+            name.textContent = "dummy";
+            identifier.textContent = "";
+        });
+
         identity.appendChild(name);
+        identity.appendChild(identifier);
         identity.appendChild(caption);
 
         var score = document.createElement("div");
@@ -1466,11 +1831,8 @@ function renderRank(
         );
 
 
-    var rankPNID =
-        card.querySelector(
-            ".mii-clicker-place-pnid"
-        );
-
+    var rankPNID = card.querySelector(".mii-clicker-place-name");
+    var rankIdentity = card.querySelector(".mii-clicker-place-identity");
 
     var rankScore =
         card.querySelector(
@@ -1494,12 +1856,10 @@ function renderRank(
         avatarElement.removeAttribute("data-mii-render");
         card.removeAttribute("data-player-uid");
 
-        rankPNID.textContent =
-            "---";
+        if (rankPNID) rankPNID.textContent = "dummy";
+        if (rankIdentity) rankIdentity.textContent = "";
 
-
-        rankScore.textContent =
-            "0 clicks";
+        rankScore.textContent = "0 clicks";
 
 
         return;
@@ -1516,12 +1876,19 @@ function renderRank(
        ======================================================== */
 
     card.setAttribute("data-player-uid", player.uid || "");
-    attachPlayerMiiRender(avatarElement, player, 270, "face");
 
-    rankPNID.textContent =
-        getValidPlayerPNID(player.pnid) || "Unknown PNID";
+    function markRankMiiUnavailable() {
+        if (rankPNID) rankPNID.textContent = "dummy";
+        if (rankIdentity) rankIdentity.textContent = "";
+    }
+    attachPlayerMiiRender(avatarElement, player, 270, "face", null, markRankMiiUnavailable);
 
-
+    if (rankPNID) rankPNID.textContent = player.miiAvailable ? player.miiName : "dummy";
+    if (rankIdentity) {
+        rankIdentity.textContent = player.miiAvailable
+            ? player.identityType.toUpperCase() + ": " + (getValidPlayerPNID(player.pnid) || "")
+            : "";
+    }
 
     rankScore.textContent =
 
@@ -1624,7 +1991,11 @@ onAuthStateChanged(
             return;
         }
 
-        if (pnidElement) pnidElement.textContent = playerPNID;
+        playerIdentityType = getCurrentIdentityType(user);
+        if (pnidElement) {
+            var identityLabel = playerIdentityType === "nnid" ? "NNID: " : "PNID: ";
+            pnidElement.textContent = identityLabel + playerPNID;
+        }
         loadPlayerMii();
 
         pendingClicks = readPendingClicks(user.uid);

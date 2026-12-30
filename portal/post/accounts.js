@@ -6,20 +6,31 @@ function actualizarVistaUserPage() {
         return;
     }
 
-    const miiUrl = `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(pnidGuardado)}&type=face&width=270&api_id=1`;
+    const loginMethod = String(localStorage.getItem('makiiverse_login_method') ||
+        localStorage.getItem('makiiverse_mii_source') || 'pnid').toLowerCase();
+    const apiId = loginMethod === 'nnid' ? '0' : '1';
+    const miiUrl = typeof window.makiiverseGetMiiImageURL === 'function'
+        ? window.makiiverseGetMiiImageURL(pnidGuardado, 'normal', 270)
+        : `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(pnidGuardado)}&type=face&width=270&api_id=${apiId}`;
 
     const usernameEl = document.getElementById('profile-username');
     const subPnidEl = document.getElementById('profile-pnid-sub');
     
-    if (usernameEl) usernameEl.textContent = pnidGuardado;
     if (subPnidEl) subPnidEl.textContent = pnidGuardado;
 
     const miiImgProfile = document.getElementById('profile-mii-img');
     if (miiImgProfile) {
-        miiImgProfile.src = miiUrl;
-        miiImgProfile.onerror = function() {
-            this.src = 'img/games/Dummy_mii_user.png';
-        };
+        if (typeof window.makiiverseApplyActiveMii === 'function') {
+            window.makiiverseApplyActiveMii(miiImgProfile, pnidGuardado, 'normal', 270);
+        } else {
+            miiImgProfile.src = miiUrl;
+            miiImgProfile.onerror = function() { this.onerror = null; this.src = 'img/games/Dummy_mii_user.png'; };
+        }
+    }
+    if (usernameEl && typeof window.cargarNombreRealMii === 'function') {
+        window.cargarNombreRealMii(pnidGuardado);
+    } else if (usernameEl && !usernameEl.textContent.trim()) {
+        usernameEl.textContent = pnidGuardado;
     }
 
     // CORRECCIÓN: Filtramos los mensajes que coincidan con el PNID del usuario actual
@@ -41,20 +52,31 @@ function actualizarVistaUserPage() {
         return;
     }
 
-    const miiUrl = `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(pnidGuardado)}&type=face&width=270&api_id=1`;
+    const loginMethod = String(localStorage.getItem('makiiverse_login_method') ||
+        localStorage.getItem('makiiverse_mii_source') || 'pnid').toLowerCase();
+    const apiId = loginMethod === 'nnid' ? '0' : '1';
+    const miiUrl = typeof window.makiiverseGetMiiImageURL === 'function'
+        ? window.makiiverseGetMiiImageURL(pnidGuardado, 'normal', 270)
+        : `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(pnidGuardado)}&type=face&width=270&api_id=${apiId}`;
 
     const usernameEl = document.getElementById('profile-username');
     const subPnidEl = document.getElementById('profile-pnid-sub');
     
-    if (usernameEl) usernameEl.textContent = pnidGuardado;
     if (subPnidEl) subPnidEl.textContent = pnidGuardado;
 
     const miiImgProfile = document.getElementById('profile-mii-img');
     if (miiImgProfile) {
-        miiImgProfile.src = miiUrl;
-        miiImgProfile.onerror = function() {
-            this.src = 'img/games/Dummy_mii_user.png';
-        };
+        if (typeof window.makiiverseApplyActiveMii === 'function') {
+            window.makiiverseApplyActiveMii(miiImgProfile, pnidGuardado, 'normal', 270);
+        } else {
+            miiImgProfile.src = miiUrl;
+            miiImgProfile.onerror = function() { this.onerror = null; this.src = 'img/games/Dummy_mii_user.png'; };
+        }
+    }
+    if (usernameEl && typeof window.cargarNombreRealMii === 'function') {
+        window.cargarNombreRealMii(pnidGuardado);
+    } else if (usernameEl && !usernameEl.textContent.trim()) {
+        usernameEl.textContent = pnidGuardado;
     }
 
     // 1. Filtrar los posts del usuario actual
@@ -79,7 +101,9 @@ function actualizarVistaUserPage() {
     }
 
     postsDelUsuario.forEach(msg => {
-        const urlMiiPost = `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(msg.autor)}&type=face&width=270&expression=${encodeURIComponent(msg.expresion || 'normal')}&api_id=1`;
+        const postIdentityType = String(msg.identityType || localStorage.getItem('makiiverse_login_method') || 'pnid').toLowerCase();
+        const postApiId = postIdentityType === 'nnid' ? '0' : '1';
+        const urlMiiPost = `https://mii-unsecure.ariankordi.net/miis/image.png?nnid=${encodeURIComponent(msg.autor)}&type=face&width=270&expression=${encodeURIComponent(msg.expresion || 'normal')}&api_id=${postApiId}`;
         
         let contenidoHTML = '';
         if (msg.tipo === 'texto') {
