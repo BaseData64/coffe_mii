@@ -27,6 +27,6 @@ When adding community IDs, update the accepted `communityId` values in `database
 
 ## Public profile link previews (Cloudflare Workers)
 
-The `cloudflare/` folder contains a Worker that generates Open Graph/Twitter preview metadata for shared profile URLs. It displays the Mii face, Mii name, bio, lifetime Mii Clicker points, and public post count.
+The `cloudflare/` folder contains a Worker that generates Open Graph/Twitter preview metadata for shared profile URLs. It displays the Mii face, Mii name, bio, lifetime Mii Clicker points, and public post count. The Worker has been preconfigured to redirect to this GitHub Pages site: `https://basedata64.github.io/coffe_mii/` (hash-based profile routing).
 
-Deploy the Worker and configure the hosting URL by following `cloudflare/README.md`. Then paste the Worker URL into `js/00-profile-share-config.js`. Until the Worker URL is configured, profile sharing continues to use the existing direct Makiiverse URLs.
+Deploy the Worker by following `cloudflare/README.md`. After Cloudflare creates the Worker, copy its `.workers.dev` URL into `js/00-profile-share-config.js` and publish the updated site files. Until that final URL is configured, profile sharing continues to use the existing direct Makiiverse URLs.
