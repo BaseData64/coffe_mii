@@ -18095,3 +18095,77 @@ input[type="submit"] {
         height: 40px;
     }
 }
+
+/* ============================================================
+   MAKIIVERSE — PRIMARY PROFILE MII: SQUARE ON PHONES
+   Desktop sizing stays unchanged. On phones, match the square
+   Mii frame used by the linked NNID identity card.
+   ============================================================ */
+@media screen and (max-width: 760px) {
+    #vista-userpage .maki-profile-primary-mii-frame {
+        box-sizing: border-box !important;
+        position: relative !important;
+        display: flex !important;
+        flex: 0 0 104px !important;
+        width: 104px !important;
+        min-width: 104px !important;
+        max-width: 104px !important;
+        height: 104px !important;
+        min-height: 104px !important;
+        max-height: 104px !important;
+        aspect-ratio: 1 / 1;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        border-radius: 10px !important;
+    }
+
+    #vista-userpage #profile-mii-img {
+        display: block !important;
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+    }
+}
+
+/* ============================================================
+   MAKIIVERSE — DAILY USER MII: MATCH PRIMARY PROFILE SQUARE
+   On phones, use the same 104x104 square frame and 10px corners
+   as the primary profile Mii. Desktop remains unchanged.
+   ============================================================ */
+@media screen and (max-width: 760px) {
+    #vista-perfil .maki-cf-home-avatar-frame {
+        box-sizing: border-box !important;
+        position: relative !important;
+        display: flex !important;
+        flex: 0 0 104px !important;
+        width: 104px !important;
+        min-width: 104px !important;
+        max-width: 104px !important;
+        height: 104px !important;
+        min-height: 104px !important;
+        max-height: 104px !important;
+        aspect-ratio: 1 / 1 !important;
+        align-items: center !important;
+        justify-content: center !important;
+        overflow: hidden !important;
+        border-radius: 10px !important;
+    }
+
+    #vista-perfil #maki-daily-user-mii {
+        display: block !important;
+        width: 100% !important;
+        min-width: 100% !important;
+        max-width: 100% !important;
+        height: 100% !important;
+        min-height: 100% !important;
+        max-height: 100% !important;
+        object-fit: cover !important;
+        object-position: center center !important;
+    }
+}

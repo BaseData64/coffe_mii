@@ -332,6 +332,7 @@ html.ui-offdevice #vista-proyectos .projects-clicker-style-topbar,
 html.ui-offdevice #vista-sobremi .about-clicker-style-topbar,
 html.ui-offdevice #vista-quepasara .chat-clicker-style-topbar,
 html.ui-offdevice #vista-networks .networks-topbar,
+html.ui-offdevice #vista-news .networks-topbar,
 html.ui-offdevice #vista-userpage > div:first-child {
   position: relative !important;
   box-sizing: border-box !important;
@@ -356,6 +357,7 @@ html.ui-offdevice #vista-proyectos .projects-clicker-style-topbar h1,
 html.ui-offdevice #vista-sobremi .about-clicker-style-topbar h1,
 html.ui-offdevice #vista-quepasara .chat-clicker-style-topbar h1,
 html.ui-offdevice #vista-networks .networks-topbar h1,
+html.ui-offdevice #vista-news .networks-topbar h1,
 html.ui-offdevice #vista-userpage > div:first-child h1 {
   color: #404040 !important;
   font-family: Helvetica, Arial, sans-serif !important;
@@ -749,6 +751,7 @@ html.ui-offdevice a:hover {
   html.ui-offdevice #vista-sobremi .about-clicker-style-topbar,
   html.ui-offdevice #vista-quepasara .chat-clicker-style-topbar,
   html.ui-offdevice #vista-networks .networks-topbar,
+  html.ui-offdevice #vista-news .networks-topbar,
   html.ui-offdevice #vista-userpage > div:first-child {
     padding: 13px 12px !important;
   }
@@ -762,6 +765,7 @@ html.ui-offdevice a:hover {
   html.ui-offdevice #vista-sobremi .about-clicker-style-topbar h1,
   html.ui-offdevice #vista-quepasara .chat-clicker-style-topbar h1,
   html.ui-offdevice #vista-networks .networks-topbar h1,
+  html.ui-offdevice #vista-news .networks-topbar h1,
   html.ui-offdevice #vista-userpage > div:first-child h1 {
     font-size: 17px !important;
   }

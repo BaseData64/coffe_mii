@@ -1,0 +1,25 @@
+Maki's Bio — Linked NNID Mii display fix
+
+Root cause
+- The public profile only had a text line for the linked NNID.
+- The lookup module referenced nnid-mii-preview and nnid-mii-name elements that were not present in the profile markup.
+- Therefore PNID accounts displayed the linked NNID string but had no actual linked-Mii display target.
+
+What changed
+- Added a dedicated secondary Linked NNID identity tile to the public User Page.
+- The primary PNID Mii/name remain unchanged. The linked NNID is rendered separately using api_id=0.
+- The tile shows the linked Mii, Mii name, and NNID, for the owner and visitors to public profiles.
+- NNID Mii name is cached in users/{uid}/nnidMiiName and mirrored to public_users/{publicId}/nnidMiiName after lookup.
+- Existing linked NNID records are backfilled with the cached Mii name on PNID sign-in when archive data is available.
+- Primary NNID accounts do not get a duplicate secondary NNID tile.
+
+Files changed
+- index.html
+- index.css
+- js/14-public-profiles.js
+- js/20-nnid-mii-link.js
+
+Notes
+- This does not merge PNID and NNID accounts or change login identity.
+- Linked NNID lookup uses the public historical Mii archive (api_id=0). It does not verify ownership.
+- If the external archive lacks the Mii image/name, the tile preserves the NNID and uses the cached name when available.

@@ -1,0 +1,38 @@
+Maki's Bio — NNID Mii render fix
+
+What changed
+- The active Mii resolver now treats the authenticated login method as the source of truth.
+- For NNID accounts, the account identifier stored in the legacy `makiiverse_pnid` key can be used as the primary NNID when older records do not contain `makiiverse_nnid`.
+- NNID rendering stays on the NNID archive (`api_id=0`). It no longer silently falls back to the PNID archive (`api_id=1`).
+- Removing an optional linked NNID no longer changes a primary NNID account into PNID mode.
+- Public profiles and their post walls use each profile's identity type, so an NNID Mii can be rendered while another account is viewing it.
+- Existing public profile metadata is backfilled from the account's Firebase identity type / NNID record when the owner signs in.
+- New local and community posts save `identityType`; their Mii avatars use the correct archive.
+- Updated script version strings force the browser to fetch the corrected JavaScript.
+
+Files changed
+- index.html
+- login/basedata.js
+- js/10-sidebar-user-mii.js
+- js/14-public-profiles.js
+- js/15-public-chat.js
+- js/20-nnid-mii-link.js
+- js/05-post-composer-canvas.js
+- js/19-verified-store.js
+- mii/MiiLog.js
+- portal/post/accounts.js
+
+Testing performed
+- JavaScript syntax checks passed for all modified scripts.
+- Resolver tests passed for NNID accounts, PNID accounts with linked NNIDs, and older NNID sessions.
+- Public-profile identity tests passed, including legacy NNID metadata inference.
+
+After replacing the project
+1. Keep a backup of your current Makiiverse folder.
+2. Extract this ZIP and replace the Makiiverse project folder under XAMPP's htdocs.
+3. Open the site and perform a hard refresh (Ctrl+F5) to discard older cached scripts.
+4. Test an NNID account, then a PNID account, and view the NNID profile while signed in as the PNID account.
+
+Important
+- This patch changes only client-side identity selection and profile display metadata. It does not change Firebase Authentication credentials or reset user data.
+- NNID archive data availability still depends on the external Mii archive service.

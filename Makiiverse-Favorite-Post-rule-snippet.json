@@ -1,0 +1,5 @@
+{
+  "favoritePostId": {
+    ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,128}$/) && root.child('posts').child(newData.val()).child('uid').val() == auth.uid)"
+  }
+}

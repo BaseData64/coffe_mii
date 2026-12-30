@@ -169,7 +169,10 @@ function buildPreviewHtml(requestUrl, profile, appUrl) {
     const stats = formatNumber(profile.points) + " points · " +
         formatNumber(profile.postCount) + " posts";
     const description = (profile.bio ? profile.bio + " · " : "") + stats;
-    const imageUrl = origin + "/u/" + profile.publicId + "/mii.png";
+    // Use the same public Mii archive URL as Makiiverse's in-page profile renderer.
+    // Cloudflare Workers can fail to fetch this upstream image server-side, while
+    // social preview crawlers can request the image directly from the archive.
+    const imageUrl = makeMiiUrl(profile.identity, profile.identityType, 512);
     const canonicalUrl = origin + "/u/" + profile.publicId;
     const safeAppUrl = escapeHtml(appUrl);
 
@@ -186,9 +189,10 @@ function buildPreviewHtml(requestUrl, profile, appUrl) {
         "<meta property=\"og:image\" content=\"" + escapeHtml(imageUrl) + "\">" +
         "<meta property=\"og:image:secure_url\" content=\"" + escapeHtml(imageUrl) + "\">" +
         "<meta property=\"og:image:type\" content=\"image/png\">" +
+        "<meta property=\"og:image:alt\" content=\"Mii face of " + escapeHtml(profile.miiName) + "\">" +
         "<meta property=\"og:image:width\" content=\"512\">" +
         "<meta property=\"og:image:height\" content=\"512\">" +
-        "<meta name=\"twitter:card\" content=\"summary\">" +
+        "<meta name=\"twitter:card\" content=\"summary_large_image\">" +
         "<meta name=\"twitter:title\" content=\"" + escapeHtml(title) + "\">" +
         "<meta name=\"twitter:description\" content=\"" + escapeHtml(description) + "\">" +
         "<meta name=\"twitter:image\" content=\"" + escapeHtml(imageUrl) + "\">" +
@@ -224,21 +228,12 @@ async function handleMiiImage(request, env, publicId) {
     const identityType = resolveIdentityType(profile);
 
     const upstreamUrl = makeMiiUrl(identity, identityType, 512);
-    try {
-        const upstream = await fetch(upstreamUrl, {
-            headers: { "Accept": "image/png,image/*;q=0.8,*/*;q=0.5" },
-            cf: { cacheTtl: 3600, cacheEverything: true }
-        });
-        if (!upstream.ok) return new Response("Mii image unavailable", { status: 502 });
 
-        const headers = new Headers(upstream.headers);
-        headers.set("Content-Type", upstream.headers.get("Content-Type") || "image/png");
-        headers.set("Cache-Control", "public, max-age=3600, s-maxage=86400");
-        headers.set("X-Content-Type-Options", "nosniff");
-        return new Response(upstream.body, { status: 200, headers: headers });
-    } catch (error) {
-        return new Response("Mii image unavailable", { status: 502 });
-    }
+    // Do not proxy/fetch the archive image from the Worker. The archive may reject
+    // server-to-server requests from Cloudflare, even though it serves the same
+    // URL normally to browsers and social preview crawlers. Redirect the caller
+    // to the exact image URL used by Makiiverse's own profile renderer.
+    return Response.redirect(upstreamUrl, 302);
 }
 
 export default {

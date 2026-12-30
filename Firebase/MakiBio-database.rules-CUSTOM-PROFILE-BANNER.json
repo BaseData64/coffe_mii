@@ -1,0 +1,172 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        "publicId": {
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9]{9}$/) && (data.exists() ? newData.val() == data.val() : !root.child('public_users').child(newData.val()).exists())"
+        },
+        "nnid": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[A-Za-z0-9._-]{4,16}$/))"
+        },
+        "nnidLower": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[a-z0-9._-]{4,16}$/))"
+        },
+        "nnidNormalized": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[a-z0-9]{1,16}$/))"
+        },
+        "nnidVerified": {
+          ".validate": "!newData.exists() || newData.val() == false"
+        },
+        "nnidSource": {
+          ".validate": "!newData.exists() || newData.val() == 'historical-archive-lookup'"
+        },
+        "nnidLinkedAt": {
+          ".validate": "!newData.exists() || newData.isNumber()"
+        }
+      }
+    },
+    "public_users": {
+      "$publicId": {
+        ".read": true,
+        ".write": "auth != null && root.child('users').child(auth.uid).child('publicId').val() == $publicId",
+        ".validate": "newData.hasChildren(['publicId','pnid','pnidLower','displayName','createdAt']) && newData.child('publicId').val() == $publicId",
+        "nnid": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[A-Za-z0-9._-]{4,16}$/))"
+        },
+        "nnidLower": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[a-z0-9._-]{4,16}$/))"
+        },
+        "nnidNormalized": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[a-z0-9]{1,16}$/))"
+        },
+        "nnidVerified": {
+          ".validate": "!newData.exists() || newData.val() == false"
+        },
+        "nnidSource": {
+          ".validate": "!newData.exists() || newData.val() == 'historical-archive-lookup'"
+        },
+        "nnidLinkedAt": {
+          ".validate": "!newData.exists() || newData.isNumber()"
+        },
+        "favoritePostId": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^[A-Za-z0-9_-]{1,128}$/) && root.child('posts').child(newData.val()).child('uid').val() == auth.uid)"
+        },
+        "customBannerUrl": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().length <= 2048 && newData.val().matches(/^https:\\/\\/[^\\s\"<>]+$/))"
+        },
+        "customBannerPath": {
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^profile-banners\\/[A-Za-z0-9_-]+\\/banner-[0-9]+-[0-9]+\\.(png|jpg|webp)$/))"
+        }
+      },
+      ".indexOn": [
+        "nnidLower",
+        "nnidNormalized"
+      ]
+    },
+    "admins": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "verified_users": {
+      ".read": "auth != null",
+      ".write": false
+    },
+    "posts": {
+      ".read": true,
+      ".indexOn": [
+        "createdAt"
+      ],
+      "$postId": {
+        ".write": "auth != null && ((!data.exists() && newData.exists() && newData.child('uid').val() == auth.uid && newData.child('autor').val() == root.child('users').child(auth.uid).child('pnid').val()) || (data.exists() && !newData.exists() && root.child('admins').child(auth.uid).val() == true))",
+        ".validate": "!newData.exists() || (newData.hasChildren(['uid','autor','tipo','contenido','expresion','spoiler','createdAt','fecha']) && newData.child('uid').isString() && newData.child('autor').isString() && newData.child('tipo').isString() && (newData.child('tipo').val() == 'texto' || newData.child('tipo').val() == 'dibujo') && newData.child('contenido').isString() && newData.child('expresion').isString() && newData.child('spoiler').isBoolean() && newData.child('createdAt').isNumber() && newData.child('fecha').isString())",
+        "imagenAdjunta": {
+          ".validate": "!newData.exists() || newData.isString()"
+        },
+        "miiName": {
+          ".validate": "!newData.exists() || newData.isString()"
+        }
+      }
+    },
+    "post_yeahs": {
+      ".read": true,
+      "$postId": {
+        ".write": "auth != null && !newData.exists() && root.child('admins').child(auth.uid).val() == true",
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "!newData.exists() || (newData.hasChildren(['pnid','miiName','givenAt']) && newData.child('pnid').isString() && newData.child('pnid').val() == root.child('users').child(auth.uid).child('pnid').val() && newData.child('miiName').isString() && newData.child('givenAt').isNumber())"
+        }
+      }
+    },
+    "page_post_yeahs": {
+      ".read": true,
+      "$postKey": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "!newData.exists() || newData.val() == true"
+        }
+      }
+    },
+    "mii_clicker": {
+      ".read": true,
+      ".indexOn": [
+        "clicks"
+      ],
+      "$uid": {
+        ".write": "auth != null && auth.uid == $uid"
+      }
+    },
+    "mii_clicker_weekly": {
+      ".read": true,
+      "$weekKey": {
+        "$uid": {
+          ".write": "auth != null && auth.uid == $uid",
+          ".validate": "!newData.exists() || (newData.hasChildren(['uid','pnid','clicks','weekStart']) && newData.child('uid').val() == $uid && newData.child('pnid').isString() && newData.child('clicks').isNumber() && newData.child('weekStart').val() == $weekKey)"
+        }
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        ".indexOn": [
+          "createdAt"
+        ],
+        "$notificationId": {
+          ".validate": "!newData.exists() || (newData.hasChildren(['type','source','title','message','createdAt','read']) && newData.child('type').val() == 'chat_post_sent' && newData.child('source').val() == 'maki-bio-bot' && newData.child('title').isString() && newData.child('message').isString() && newData.child('createdAt').isNumber() && newData.child('read').isBoolean() && (!newData.child('preview').exists() || newData.child('preview').isString()) && (!newData.child('postId').exists() || newData.child('postId').isString()) && (!newData.child('postType').exists() || (newData.child('postType').isString() && (newData.child('postType').val() == 'texto' || newData.child('postType').val() == 'dibujo'))))"
+        }
+      }
+    },
+    "news": {
+      ".read": true,
+      ".indexOn": [
+        "createdAt",
+        "category"
+      ],
+      "$newsId": {
+        ".write": "auth != null && root.child('admins').child(auth.uid).val() == true",
+        ".validate": "!newData.exists() || (newData.hasChildren(['title','message','category','authorUid','authorPnid','createdAt']) && newData.child('title').isString() && newData.child('title').val().length > 0 && newData.child('title').val().length <= 90 && newData.child('message').isString() && newData.child('message').val().length > 0 && newData.child('message').val().length <= 1800 && newData.child('category').isString() && (newData.child('category').val() == 'announcement' || newData.child('category').val() == 'update' || newData.child('category').val() == 'maintenance') && newData.child('authorUid').isString() && newData.child('authorPnid').isString() && (data.exists() ? (newData.child('authorUid').val() == data.child('authorUid').val() && newData.child('authorPnid').val() == data.child('authorPnid').val()) : (newData.child('authorUid').val() == auth.uid && newData.child('authorPnid').val() == root.child('users').child(auth.uid).child('pnid').val())) && newData.child('createdAt').isNumber() && (!newData.child('imageUrl').exists() || (newData.child('imageUrl').isString() && newData.child('imageUrl').val().matches(/^https:\\/\\/.{1,790}$/))))"
+      }
+    },
+    "news_reads": {
+      "$uid": {
+        ".read": "auth != null && auth.uid == $uid",
+        ".write": "auth != null && auth.uid == $uid",
+        "$newsId": {
+          ".validate": "!newData.exists() || newData.val() == true"
+        }
+      }
+    },
+    "favorite_games_yeahs": {
+      ".read": true,
+      ".write": "auth != null"
+    },
+    "devs": {
+      ".read": "auth != null",
+      ".write": false
+    }
+  }
+}

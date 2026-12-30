@@ -13,7 +13,7 @@ This Worker generates server-rendered Open Graph/Twitter metadata for public pro
    - `APP_ROUTE_MODE`: `hash` for GitHub Pages; `path` for Firebase Hosting or a host configured to rewrite `/user/123456789/` to `index.html`.
    - `FIREBASE_DATABASE_URL`: `https://maki-s-bio-default-rtdb.firebaseio.com` (already the current project endpoint).
 
-   This Makiiverse project is published at `https://basedata64.github.io/coffe_mii/`, so use `APP_BASE_URL=https://basedata64.github.io/coffe_mii` and `APP_ROUTE_MODE=hash`. These values are already filled in `wrangler.toml`.
+   GitHub Pages example: `APP_BASE_URL=https://YOUR-USERNAME.github.io/YOUR-REPOSITORY`, `APP_ROUTE_MODE=hash`.
    Root-domain/Firebase Hosting example: `APP_BASE_URL=https://YOUR-DOMAIN`, `APP_ROUTE_MODE=path`.
 
 5. Save the variables and redeploy if Cloudflare prompts you.
@@ -27,7 +27,7 @@ After deploying and configuring the Worker, open:
 - `https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/u/123456789`
 - `https://YOUR-WORKER.YOUR-SUBDOMAIN.workers.dev/u/123456789/mii.png`
 
-Replace the sample ID with a real nine-digit Profile ID. The first URL should redirect your browser to the real profile. The second should display the Mii face image. Share the first URL in WhatsApp/Discord to test the preview. Preview platforms cache cards, so after changes use their official preview/debugger refresh tools if available.
+Replace the sample ID with a real nine-digit Profile ID. The first URL should redirect your browser to the real profile. The second redirects directly to the same public Mii archive image URL used by Makiiverse's profile renderer. The Open Graph `og:image` metadata also points directly to that archive, avoiding a server-side image fetch through Cloudflare. Share the first URL in WhatsApp/Discord to test the preview. Preview platforms cache cards, so after changes use their official preview/debugger refresh tools if available.
 
 ## Data access
 
