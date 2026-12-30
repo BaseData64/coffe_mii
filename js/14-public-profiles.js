@@ -154,10 +154,22 @@ function getPublicProfilePath(publicId) {
 
 
 function getPublicProfileAbsoluteUrl(publicId) {
-    return (
-        window.location.origin +
-        getPublicProfilePath(publicId)
-    );
+    const configuredShareBase = String(
+        window.MAKIIVERSE_PROFILE_SHARE_BASE || ""
+    ).trim().replace(/\/+$/, "");
+
+    // Social previews require server-rendered Open Graph metadata. When the
+    // Cloudflare Worker URL is configured, share that URL; the Worker then
+    // redirects normal visitors to the existing Makiiverse profile route.
+    if (
+        configuredShareBase &&
+        /^https:\/\/[A-Za-z0-9.-]+(?::[0-9]+)?(?:\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]*)?$/.test(configuredShareBase)
+    ) {
+        return configuredShareBase + "/u/" + String(publicId);
+    }
+
+    // Local development and unconfigured deployments retain the original URL.
+    return window.location.origin + getPublicProfilePath(publicId);
 }
 
 function updateProfileShareLink(publicId) {

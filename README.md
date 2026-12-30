@@ -24,3 +24,9 @@ The deployed site still uses the Firebase project configured in the JavaScript m
 The Communities home is rendered from `js/23-communities.js`. It contains nine Wii U game communities, grouped into Adventure & Creation, Multiplayer & Competition, and Party & Minigames, plus the separate General community. The catalog uses the existing Wii U game artwork in `img/COMMU WiiU v24`. New Wii U game cards should be added to that file with a unique `id`, an image path, a description, and a section ID. Keep the existing community IDs unchanged so previously published posts remain associated with their communities.
 
 When adding community IDs, update the accepted `communityId` values in `database.rules.json` as well. Publish the updated Realtime Database rules in Firebase; uploading the site files alone does not update the rules already deployed in Firebase.
+
+## Public profile link previews (Cloudflare Workers)
+
+The `cloudflare/` folder contains a Worker that generates Open Graph/Twitter preview metadata for shared profile URLs. It displays the Mii face, Mii name, bio, lifetime Mii Clicker points, and public post count.
+
+Deploy the Worker and configure the hosting URL by following `cloudflare/README.md`. Then paste the Worker URL into `js/00-profile-share-config.js`. Until the Worker URL is configured, profile sharing continues to use the existing direct Makiiverse URLs.
