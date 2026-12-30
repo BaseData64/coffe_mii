@@ -150,6 +150,9 @@ function actualizarVistaUserPage() {
     const pnidGuardado = localStorage.getItem("makiiverse_pnid");
 
     if (!pnidGuardado) {
+        const isSharedProfile = /^#\/user\/[0-9]{9}\/?$/.test(String(window.location.hash || "")) ||
+            /\/user\/[0-9]{9}\/?$/.test(String(window.location.pathname || ""));
+        if (isSharedProfile) return;
         if (!window.location.pathname.includes("login.html")) {
             window.location.href = "login.html";
         }

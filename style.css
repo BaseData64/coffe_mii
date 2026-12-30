@@ -507,18 +507,6 @@
 }
 
 /* La insignia verde en la esquina superior izquierda */
-.verified-badge {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 20px;
-    height: 20px;
-    background-image: url('/img/identified-user-mark.png'); /* O puedes dibujarlo con un pseudo-elemento / SVG */
-    background-size: contain;
-    background-repeat: no-repeat;
-    pointer-events: none;
-}
-
 .user-verified-mark {
     display: none !important;
 }

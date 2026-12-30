@@ -17038,3 +17038,961 @@ img,   video,   canvas {
         grid-row: 5;
     }
 }
+
+/* ============================================================
+   MAKIIVERSE — RESPONSIVE FINISHING PASS (2026-12-30)
+   Fluid layout refinements for compact phones, large phones,
+   tablets, laptop screens and touch devices. Kept at the end so
+   these rules consistently win over older responsive patches.
+   ============================================================ */
+
+html {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding-top: 16px;
+}
+
+body {
+    min-width: 320px;
+    max-width: 100%;
+    overflow-x: hidden;
+}
+
+img,
+svg,
+video,
+canvas,
+iframe {
+    max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    max-width: 100%;
+    font: inherit;
+}
+
+button,
+a,
+[role="button"],
+input[type="button"],
+input[type="submit"] {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+/* Medium screens: preserve the vertical Wii U-style menu while
+   allowing every content column to use the remaining viewport. */
+@media screen and (min-width: 701px) and (max-width: 1100px) {
+    body {
+        padding: 20px 20px 56px 180px !important;
+    }
+
+    #vista-perfil .maki-cf-home-header,
+    #vista-perfil .maki-cf-home-body {
+        width: 100% !important;
+        max-width: none !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    #vista-perfil .maki-cf-home-header {
+        width: calc(100% + 40px) !important;
+        margin: -20px -20px 0 -20px !important;
+        padding-left: 18px !important;
+        padding-right: 18px !important;
+    }
+
+    #vista-perfil .maki-cf-home-body {
+        padding: 22px 0 56px !important;
+    }
+
+    #vista-perfil .maki-cf-home-items {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+    }
+
+    #vista-perfil .maki-cf-home-item {
+        min-width: 0 !important;
+        padding-right: 28px !important;
+    }
+
+    #vista-perfil .maki-cf-home-item-text {
+        overflow-wrap: anywhere;
+    }
+
+    #vista-messages .mii-clicker-page,
+    #vista-weekly-mii-clickers .weekly-ranking-page,
+    #vista-verified-store .verified-store-page,
+    #vista-proyectos .lumia-projects-page,
+    #vista-sobremi .maki-community-feed,
+    #vista-networks .networks-page,
+    #vista-news .maki-news-content,
+    #vista-userpage > div[style*="width: 82%"],
+    #vista-settings .maki-settings-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    #vista-quepasara > div[style*="margin-left: 108px"],
+    #vista-sobremi > div[style*="margin-left: 105px"],
+    #vista-sobremi > div[style*="margin-left: 125px"],
+    #vista-proyectos > div[style*="margin-left: 170px"] {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    #vista-quepasara #contenedor-mensajes-chat {
+        width: 100% !important;
+        margin-left: 0 !important;
+    }
+
+    #vista-userpage .userpage-topbar,
+    #vista-settings .maki-settings-topbar {
+        width: calc(100% + 40px) !important;
+        margin-left: -20px !important;
+        margin-right: -20px !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
+
+    #vista-userpage #profile-settings-button.userpage-settings-button {
+        width: min(380px, 42vw) !important;
+        min-width: 0 !important;
+        max-width: 380px !important;
+    }
+
+    #vista-userpage .userpage-topbar #profile-page-title {
+        max-width: calc(100% - 400px) !important;
+    }
+
+    #vista-settings .maki-settings-tabs {
+        flex-wrap: wrap;
+    }
+
+    #vista-settings .maki-settings-tab {
+        flex: 1 1 180px;
+    }
+}
+
+/* Phones: use the whole screen above the fixed bottom navigation. */
+@media screen and (max-width: 700px) {
+    html,
+    body {
+        width: 100% !important;
+        min-width: 320px !important;
+        overflow-x: hidden !important;
+    }
+
+    body {
+        padding: 0 10px calc(88px + env(safe-area-inset-bottom, 0px)) 10px !important;
+    }
+
+    body::before {
+        background-position: center top !important;
+        background-size: cover !important;
+    }
+
+    /* Bottom navigation with safe-area support (iPhone gesture area). */
+    #global-menu {
+        width: 100% !important;
+        height: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+        min-height: calc(74px + env(safe-area-inset-bottom, 0px)) !important;
+        padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+        box-sizing: border-box !important;
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        overflow: hidden !important;
+    }
+
+    #global-menu > li.card {
+        flex: 1 1 0 !important;
+        width: auto !important;
+        min-width: 0 !important;
+        height: 74px !important;
+    }
+
+    #global-menu > li.card > a {
+        width: 100% !important;
+        height: 74px !important;
+        min-width: 0 !important;
+        padding: 5px 1px 4px !important;
+        gap: 1px !important;
+    }
+
+    #global-menu .sidebar-old-icon {
+        height: 34px !important;
+        font-size: 33px !important;
+        line-height: 34px !important;
+    }
+
+    #global-menu #global-menu-mymenu .mii-icon,
+    #global-menu #global-menu-mymenu .mii-icon img {
+        width: 33px !important;
+        height: 33px !important;
+    }
+
+    #global-menu #user-sidebar-name,
+    #global-menu .sidebar-label,
+    #nav-texto-wiiu {
+        max-width: 100% !important;
+        margin-top: 2px !important;
+        padding: 0 1px !important;
+        font-size: clamp(8px, 2.35vw, 10px) !important;
+        line-height: 1.12 !important;
+        letter-spacing: -.2px !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    #nav-icono-wiiu {
+        width: 34px !important;
+        height: 34px !important;
+        margin: 0 auto !important;
+    }
+
+    #nav-icono-wiiu:empty {
+        background-size: 31px 31px !important;
+    }
+
+    #nav-icono-wiiu:not(:empty) {
+        font-size: 35px !important;
+        line-height: 34px !important;
+    }
+
+    /* Normalize top bars to the available mobile width. */
+    #vista-perfil .maki-cf-home-header,
+    #vista-messages .mii-clicker-topbar,
+    #vista-weekly-mii-clickers .weekly-ranking-topbar,
+    #vista-verified-store .verified-store-topbar,
+    #vista-proyectos .projects-clicker-style-topbar,
+    #vista-sobremi .about-clicker-style-topbar,
+    #vista-quepasara .chat-clicker-style-topbar,
+    #vista-networks .networks-topbar,
+    #vista-userpage .userpage-topbar,
+    #vista-settings .maki-settings-topbar,
+    #vista-news .networks-topbar {
+        box-sizing: border-box !important;
+        width: calc(100% + 20px) !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        margin: 0 -10px !important;
+        padding-left: 14px !important;
+        padding-right: 14px !important;
+    }
+
+    #vista-perfil .maki-cf-home-header {
+        height: auto !important;
+        min-height: 60px !important;
+        max-height: none !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+    }
+
+    #vista-perfil .mii-clicker-topbar-content {
+        min-height: 42px !important;
+        height: auto !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+    }
+
+    #vista-perfil .maki-cf-home-page-title {
+        flex: 1 1 auto !important;
+        width: auto !important;
+        max-width: 100% !important;
+        height: auto !important;
+        font-size: clamp(19px, 5vw, 23px) !important;
+    }
+
+    #vista-perfil .mii-clicker-topbar-actions {
+        position: static !important;
+        width: auto !important;
+        height: auto !important;
+        flex: 0 0 auto !important;
+        transform: none !important;
+    }
+
+    #vista-perfil .verified-store-trigger.mii-clicker-view-ranking-button {
+        width: 44px !important;
+        min-width: 44px !important;
+        max-width: 44px !important;
+        height: 44px !important;
+        min-height: 44px !important;
+        max-height: 44px !important;
+        padding: 0 !important;
+        justify-content: center !important;
+        border-radius: 11px !important;
+    }
+
+    #vista-perfil .verified-store-trigger.mii-clicker-view-ranking-button .verified-store-trigger-icon {
+        flex: 0 0 28px !important;
+        width: 28px !important;
+        height: 28px !important;
+        font-size: 27px !important;
+    }
+
+    #vista-perfil .verified-store-trigger.mii-clicker-view-ranking-button .verified-store-trigger-label {
+        display: none !important;
+    }
+
+    #vista-perfil .maki-cf-home-body {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 16px 0 30px !important;
+    }
+
+    #vista-perfil .maki-cf-home-community-list {
+        width: 100% !important;
+        max-width: none !important;
+    }
+
+    #vista-perfil .maki-cf-home-identified-banner {
+        align-items: center !important;
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        padding: 12px !important;
+    }
+
+    #vista-perfil .maki-cf-home-avatar-frame {
+        width: 58px !important;
+        height: 58px !important;
+        flex: 0 0 58px !important;
+        margin: 0 !important;
+    }
+
+    #vista-perfil .maki-cf-home-banner-copy {
+        flex: 1 1 calc(100% - 72px) !important;
+        min-width: 0 !important;
+    }
+
+    #vista-perfil .maki-cf-home-banner-title {
+        font-size: clamp(17px, 4.7vw, 21px) !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    #vista-perfil .maki-cf-home-banner-pnid,
+    #vista-perfil .maki-cf-home-banner-text {
+        font-size: 11px !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    #vista-perfil .maki-cf-home-welcome {
+        display: inline-flex !important;
+        margin: 0 0 0 auto !important;
+        padding: 5px 8px !important;
+        font-size: 9px !important;
+    }
+
+    #vista-perfil .maki-cf-home-items {
+        grid-template-columns: minmax(0, 1fr) !important;
+        gap: 4px !important;
+    }
+
+    #vista-perfil .maki-cf-home-item {
+        min-width: 0 !important;
+        min-height: 88px !important;
+        padding: 10px 30px 10px 4px !important;
+        gap: 0 !important;
+    }
+
+    #vista-perfil .maki-cf-home-icon-container,
+    #vista-perfil .maki-cf-home-icon {
+        width: 60px !important;
+        height: 60px !important;
+    }
+
+    #vista-perfil .maki-cf-home-icon-container {
+        flex: 0 0 60px !important;
+    }
+
+    #vista-perfil .maki-cf-home-item-body {
+        min-width: 0 !important;
+        min-height: 60px !important;
+        margin-left: 10px !important;
+    }
+
+    #vista-perfil .maki-cf-home-item-title {
+        font-size: 15px !important;
+    }
+
+    #vista-perfil .maki-cf-home-item-text {
+        font-size: 11px !important;
+        line-height: 1.35 !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* Give every page's main column the full usable width. */
+    #vista-messages .mii-clicker-page,
+    #vista-weekly-mii-clickers .weekly-ranking-page,
+    #vista-verified-store .verified-store-page,
+    #vista-proyectos .lumia-projects-page,
+    #vista-sobremi .maki-community-feed,
+    #vista-networks .networks-page,
+    #vista-news .maki-news-content,
+    #vista-settings .maki-settings-content,
+    #vista-userpage > div[style*="width: 82%"] {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 14px 0 0 !important;
+    }
+
+    #vista-proyectos .lumia-projects-page,
+    #vista-sobremi .maki-community-feed {
+        padding-left: 0 !important;
+        padding-right: 0 !important;
+    }
+
+    #vista-quepasara > div[style*="margin-left: 108px"],
+    #vista-sobremi > div[style*="margin-left: 105px"],
+    #vista-sobremi > div[style*="margin-left: 125px"],
+    #vista-proyectos > div[style*="margin-left: 170px"],
+    #vista-quepasara #contenedor-mensajes-chat {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        margin-left: 0 !important;
+        margin-right: 0 !important;
+    }
+
+    #vista-quepasara #maki-community-banner-image {
+        width: 100% !important;
+        height: clamp(125px, 38vw, 190px) !important;
+        object-fit: cover !important;
+    }
+
+    #vista-quepasara #muro-mensajes {
+        width: 100% !important;
+        max-width: 100% !important;
+        margin: 22px auto 0 !important;
+        padding: 0 !important;
+        gap: 18px !important;
+    }
+
+    /* Ranking and game controls. */
+    #vista-messages .mii-clicker-panel,
+    #vista-weekly-mii-clickers .weekly-ranking-panel,
+    #vista-weekly-mii-clickers .weekly-ranking-podium-panel {
+        min-width: 0 !important;
+        width: 100% !important;
+    }
+
+    #vista-messages .mii-clicker-game {
+        padding: 18px 10px 24px !important;
+    }
+
+    #vista-messages #mii-clicker-score {
+        font-size: clamp(36px, 12vw, 52px) !important;
+        line-height: 1.05 !important;
+    }
+
+    #vista-messages .mii-clicker-mii-stage {
+        width: min(260px, 78vw) !important;
+        height: clamp(250px, 78vw, 315px) !important;
+    }
+
+    #vista-messages #mii-clicker-click-button {
+        width: min(260px, 86vw) !important;
+        min-height: 54px !important;
+    }
+
+    #vista-weekly-mii-clickers .weekly-ranking-list-wrap,
+    #vista-weekly-mii-clickers #mii-clicker-leaderboard-list {
+        min-width: 0 !important;
+        width: 100% !important;
+        overflow-x: hidden !important;
+    }
+
+    /* Profile summary and uploaded profile memo stack vertically. */
+    #vista-userpage .maki-profile-summary-card {
+        min-height: 0 !important;
+        padding: 14px !important;
+    }
+
+    #vista-userpage .maki-user-profile-memo-container {
+        position: relative !important;
+        top: auto !important;
+        right: auto !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        height: auto !important;
+        min-height: 125px !important;
+        max-height: 200px !important;
+        aspect-ratio: 484 / 184;
+        margin: 14px 0 0 !important;
+    }
+
+    #vista-userpage .userpage-topbar {
+        min-height: 60px !important;
+        height: auto !important;
+        flex-wrap: wrap !important;
+        gap: 8px !important;
+        padding-top: 10px !important;
+        padding-bottom: 10px !important;
+    }
+
+    #vista-userpage .userpage-topbar #profile-page-title {
+        flex: 1 1 100% !important;
+        max-width: 100% !important;
+        font-size: 20px !important;
+    }
+
+    #vista-userpage #profile-settings-button.userpage-settings-button {
+        position: static !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        height: 48px !important;
+        min-height: 48px !important;
+        margin: 0 !important;
+        padding: 0 12px !important;
+        font-size: 16px !important;
+    }
+
+    #vista-userpage #profile-settings-button .userpage-settings-icon {
+        flex-basis: 30px !important;
+        width: 30px !important;
+        height: 30px !important;
+        font-size: 28px !important;
+    }
+
+    #vista-userpage #profile-settings-button .userpage-settings-label {
+        font-size: 16px !important;
+    }
+
+    /* Settings navigation scrolls horizontally rather than overflowing. */
+    #vista-settings .maki-settings-content {
+        margin-top: 14px !important;
+    }
+
+    #vista-settings .maki-settings-tabs {
+        display: flex !important;
+        flex-wrap: nowrap !important;
+        gap: 7px !important;
+        padding: 0 1px 9px !important;
+        overflow-x: auto !important;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+    }
+
+    #vista-settings .maki-settings-tab {
+        flex: 0 0 auto !important;
+        min-height: 44px !important;
+        padding: 8px 13px !important;
+        font-size: 13px !important;
+    }
+
+    #vista-settings .maki-settings-list > li {
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+        gap: 10px !important;
+        padding: 14px 8px !important;
+    }
+
+    #vista-settings .maki-settings-list > li > :last-child {
+        max-width: 100% !important;
+    }
+
+    /* Networks cards and News items keep controls visible and readable. */
+    #vista-networks .network-card {
+        min-width: 0 !important;
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+        padding: 11px !important;
+    }
+
+    #vista-networks .network-info {
+        min-width: 0 !important;
+        flex: 1 1 calc(100% - 70px) !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    #vista-networks .network-actions {
+        display: flex !important;
+        flex: 1 1 100% !important;
+        width: 100% !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        gap: 8px !important;
+    }
+
+    #vista-networks .network-button {
+        flex: 1 1 0 !important;
+        min-width: 0 !important;
+        min-height: 42px !important;
+    }
+
+    #vista-news .maki-news-form-row,
+    #vista-news .maki-news-item,
+    #vista-news .maki-news-item-main,
+    #vista-news .maki-news-item-meta {
+        min-width: 0 !important;
+    }
+
+    #vista-news .maki-news-form-actions {
+        flex-wrap: wrap !important;
+    }
+
+    #vista-news .maki-news-form-actions button {
+        flex: 1 1 140px !important;
+        min-height: 44px !important;
+    }
+
+    /* Touch-friendly form fields and popups. */
+    #vista-settings input,
+    #vista-settings select,
+    #vista-settings textarea,
+    #vista-news input,
+    #vista-news select,
+    #vista-news textarea,
+    #miiverse-post-window input,
+    #miiverse-post-window textarea,
+    #miiverse-post-window select {
+        min-width: 0 !important;
+        max-width: 100% !important;
+        font-size: 16px !important;
+    }
+
+    #modal-crear-post {
+        align-items: flex-start !important;
+        justify-content: center !important;
+        overflow-y: auto !important;
+        padding: 8px !important;
+        padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    #miiverse-post-composer,
+    #miiverse-post-window {
+        width: 100% !important;
+        max-width: 620px !important;
+        max-height: none !important;
+        min-width: 0 !important;
+        box-sizing: border-box !important;
+    }
+
+    #miiverse-post-window {
+        padding: 14px 11px !important;
+    }
+
+    #miiverse-post-window button,
+    #miiverse-post-window .tab-btn,
+    #miiverse-post-window .emocion-btn {
+        min-height: 40px;
+    }
+
+    #vista-quepasara > div[onclick*="abrirModalPostGeneral"] {
+        right: 12px !important;
+        bottom: calc(88px + env(safe-area-inset-bottom, 0px)) !important;
+        width: 58px !important;
+        height: 58px !important;
+        min-width: 58px !important;
+        border-radius: 50% !important;
+        padding: 0 !important;
+        justify-content: center !important;
+    }
+
+    #vista-quepasara > div[onclick*="abrirModalPostGeneral"] span {
+        display: none !important;
+    }
+
+    #vista-quepasara > div[onclick*="abrirModalPostGeneral"] svg {
+        width: 27px !important;
+        height: 27px !important;
+        margin: 0 !important;
+    }
+
+    /* Prevent long IDs, text and images from pushing cards wider. */
+    #vista-perfil *,
+    #vista-messages *,
+    #vista-weekly-mii-clickers *,
+    #vista-verified-store *,
+    #vista-proyectos *,
+    #vista-sobremi *,
+    #vista-quepasara *,
+    #vista-userpage *,
+    #vista-settings *,
+    #vista-networks *,
+    #vista-news * {
+        min-width: 0;
+        overflow-wrap: break-word;
+    }
+
+    #muro-mensajes img,
+    #contenedor-mensajes-chat img,
+    #muro-posts-usuario img,
+    #vista-news img {
+        max-width: 100% !important;
+        height: auto;
+    }
+}
+
+/* Compact phones: 320–430px wide. */
+@media screen and (max-width: 430px) {
+    body {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+
+    #vista-perfil .maki-cf-home-header,
+    #vista-messages .mii-clicker-topbar,
+    #vista-weekly-mii-clickers .weekly-ranking-topbar,
+    #vista-verified-store .verified-store-topbar,
+    #vista-proyectos .projects-clicker-style-topbar,
+    #vista-sobremi .about-clicker-style-topbar,
+    #vista-quepasara .chat-clicker-style-topbar,
+    #vista-networks .networks-topbar,
+    #vista-userpage .userpage-topbar,
+    #vista-settings .maki-settings-topbar,
+    #vista-news .networks-topbar {
+        width: calc(100% + 16px) !important;
+        margin-left: -8px !important;
+        margin-right: -8px !important;
+        padding-left: 11px !important;
+        padding-right: 11px !important;
+    }
+
+    #vista-perfil .maki-cf-home-body {
+        padding-top: 12px !important;
+    }
+
+    #vista-perfil .maki-cf-home-banner-container {
+        margin-bottom: 20px !important;
+    }
+
+    #vista-perfil .maki-cf-home-identified-banner {
+        padding: 10px !important;
+        gap: 8px !important;
+    }
+
+    #vista-perfil .maki-cf-home-avatar-frame {
+        width: 52px !important;
+        height: 52px !important;
+        flex-basis: 52px !important;
+    }
+
+    #vista-perfil .maki-cf-home-banner-copy {
+        flex-basis: calc(100% - 62px) !important;
+    }
+
+    #vista-perfil .maki-cf-home-welcome {
+        font-size: 8px !important;
+        padding: 4px 7px !important;
+    }
+
+    #vista-perfil .maki-cf-home-item {
+        min-height: 78px !important;
+        padding-top: 8px !important;
+        padding-bottom: 8px !important;
+    }
+
+    #vista-perfil .maki-cf-home-icon-container,
+    #vista-perfil .maki-cf-home-icon {
+        width: 52px !important;
+        height: 52px !important;
+    }
+
+    #vista-perfil .maki-cf-home-icon-container {
+        flex-basis: 52px !important;
+    }
+
+    #vista-perfil .maki-cf-home-item-body {
+        min-height: 52px !important;
+        margin-left: 8px !important;
+    }
+
+    #vista-perfil .maki-cf-home-item-title {
+        font-size: 14px !important;
+    }
+
+    #vista-perfil .maki-cf-home-item-text {
+        font-size: 10px !important;
+    }
+
+    #vista-messages .mii-clicker-podium {
+        padding: 10px !important;
+    }
+
+    #vista-messages .mii-clicker-place {
+        padding: 10px !important;
+    }
+
+    #vista-weekly-mii-clickers .weekly-ranking-podium-board {
+        gap: 7px !important;
+    }
+
+    #vista-weekly-mii-clickers .weekly-ranking-podium-place {
+        min-width: 0 !important;
+        padding: 10px 6px !important;
+    }
+
+    #vista-verified-store .verified-store-window-header h2 {
+        font-size: 16px !important;
+    }
+
+    #vista-verified-store .verified-store-character-frame {
+        height: 220px !important;
+    }
+
+    #vista-news .maki-news-item {
+        padding: 10px !important;
+    }
+
+    #vista-news .maki-news-bot-avatar {
+        flex-basis: 42px !important;
+        width: 42px !important;
+        height: 42px !important;
+    }
+
+    #vista-news .maki-news-bot-avatar span {
+        font-size: 28px !important;
+    }
+
+    #vista-userpage .maki-linked-nnid-panel {
+        flex-wrap: wrap !important;
+    }
+
+    #vista-settings .maki-settings-list {
+        padding-left: 8px !important;
+        padding-right: 8px !important;
+    }
+}
+
+/* Landscape phones and short screens: keep the app scrollable and
+   avoid oversized overlays covering the complete viewport. */
+@media screen and (max-width: 900px) and (orientation: landscape) {
+    #modal-crear-post {
+        align-items: flex-start !important;
+        overflow-y: auto !important;
+    }
+
+    #miiverse-post-window {
+        max-height: none !important;
+    }
+
+    #global-menu {
+        height: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+        min-height: calc(66px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+
+    #global-menu > li.card,
+    #global-menu > li.card > a {
+        height: 66px !important;
+    }
+
+    body {
+        padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+}
+
+/* Reduced motion preference: retain state changes but remove
+   large decorative movement on devices that request it. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}
+
+/* Tablet header alignment: align the shared bars with the right edge
+   of the vertical navigation without letting them extend off-screen. */
+@media screen and (min-width: 701px) and (max-width: 1100px) {
+    #vista-messages .mii-clicker-topbar,
+    #vista-weekly-mii-clickers .weekly-ranking-topbar,
+    #vista-verified-store .verified-store-topbar,
+    #vista-proyectos .projects-clicker-style-topbar,
+    #vista-sobremi .about-clicker-style-topbar,
+    #vista-quepasara .chat-clicker-style-topbar,
+    #vista-networks .networks-topbar,
+    #vista-news .networks-topbar {
+        box-sizing: border-box !important;
+        width: calc(100% + 40px) !important;
+        min-width: 0 !important;
+        max-width: none !important;
+        margin: -20px -20px 0 -20px !important;
+        padding-left: 20px !important;
+        padding-right: 20px !important;
+    }
+
+    #vista-messages .mii-clicker-topbar-content,
+    #vista-weekly-mii-clickers .weekly-ranking-topbar-inner,
+    #vista-proyectos .projects-clicker-style-topbar-inner,
+    #vista-sobremi .about-clicker-style-topbar-inner,
+    #vista-quepasara .chat-clicker-style-topbar-inner,
+    #vista-networks .networks-topbar-inner,
+    #vista-news .networks-topbar-inner {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: 100% !important;
+    }
+}
+
+
+/* Public profile sharing: visible URL plus native-share / copy action. */
+.maki-profile-share-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 9px;
+    max-width: 100%;
+}
+.maki-profile-share-link {
+    display: inline-block;
+    min-width: 0;
+    max-width: min(100%, 520px);
+    overflow-wrap: anywhere;
+    color: #0787b5;
+    font-size: 11px;
+    line-height: 1.4;
+    text-decoration: underline;
+}
+.maki-profile-share-button {
+    appearance: none;
+    border: 1px solid #0787b5;
+    border-radius: 6px;
+    background: linear-gradient(to bottom, #ffffff, #eafaff);
+    color: #087fa9;
+    padding: 7px 11px;
+    min-height: 34px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+.maki-profile-share-button:hover {
+    background: #e0f7ff;
+}
+.maki-profile-share-button:focus-visible,
+.maki-profile-share-link:focus-visible {
+    outline: 2px solid #0787b5;
+    outline-offset: 3px;
+}
+@media screen and (max-width: 600px) {
+    .maki-profile-share-row {
+        align-items: stretch;
+        flex-direction: column;
+    }
+    .maki-profile-share-link {
+        max-width: 100%;
+        font-size: 10px;
+    }
+    .maki-profile-share-button {
+        width: fit-content;
+        min-height: 40px;
+    }
+}

@@ -104,6 +104,11 @@ function isLocalDevHost() {
     );
 }
 
+function isGitHubPagesHost() {
+    const host = String(window.location.hostname || "").toLowerCase();
+    return host === "github.io" || host.endsWith(".github.io");
+}
+
 
 function getBaseUrlPath() {
     const base = getAppBasePath();
@@ -130,7 +135,7 @@ function getPublicProfilePath(publicId) {
 
            /user/741307210/
     */
-    if (isLocalDevHost()) {
+    if (isLocalDevHost() || isGitHubPagesHost()) {
         return (
             (base || "") +
             "/index.html#/user/" +
@@ -153,6 +158,23 @@ function getPublicProfileAbsoluteUrl(publicId) {
         window.location.origin +
         getPublicProfilePath(publicId)
     );
+}
+
+function updateProfileShareLink(publicId) {
+    const link = document.getElementById("profile-public-url");
+    if (!link) return;
+
+    if (!publicId || !/^[0-9]{9}$/.test(String(publicId))) {
+        link.removeAttribute("href");
+        link.textContent = "Profile link unavailable";
+        return;
+    }
+
+    const url = getPublicProfileAbsoluteUrl(String(publicId));
+    link.href = url;
+    link.textContent = url;
+    link.title = url;
+    link.setAttribute("aria-label", "Open this public Makiiverse profile in a new tab");
 }
 
 
@@ -730,8 +752,7 @@ function setProfileLoading(publicId) {
     }
 
     if (url && publicId) {
-        url.textContent =
-            getPublicProfilePath(publicId);
+        updateProfileShareLink(publicId);
     }
 
     if (wall) {
@@ -1168,10 +1189,7 @@ async function renderProfile(publicId, profileData) {
     }
 
     if (urlElement) {
-        urlElement.textContent =
-            getPublicProfilePath(
-                publicId
-            );
+        updateProfileShareLink(publicId);
     }
 
     if (bio) {
@@ -1407,73 +1425,55 @@ window.copiarUrlPerfilPublico =
             makiViewingPublicId ||
             makiCurrentPublicId;
 
-        if (!publicId) {
+        if (!publicId || !/^[0-9]{9}$/.test(String(publicId))) {
             return;
         }
 
-        const value =
-            getPublicProfileAbsoluteUrl(
-                publicId
-            );
+        const value = getPublicProfileAbsoluteUrl(publicId);
+        const original = button ? button.textContent : "";
+
+        // Use the native share sheet on supported phones/tablets.
+        if (navigator.share) {
+            try {
+                await navigator.share({
+                    title: "Makiiverse profile",
+                    text: "Check out this Makiiverse profile:",
+                    url: value
+                });
+                if (button) {
+                    button.textContent = "SHARED!";
+                    window.setTimeout(function() { button.textContent = original; }, 1200);
+                }
+                return;
+            } catch (error) {
+                // A user-cancelled share is not an error and should not trigger copying.
+                if (error && error.name === "AbortError") return;
+            }
+        }
 
         try {
-            if (
-                navigator.clipboard &&
-                navigator.clipboard.writeText
-            ) {
-                await navigator.clipboard.writeText(
-                    value
-                );
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                await navigator.clipboard.writeText(value);
             } else {
-                const textarea =
-                    document.createElement(
-                        "textarea"
-                    );
-
-                textarea.value =
-                    value;
-
-                textarea.style.position =
-                    "fixed";
-
-                textarea.style.opacity =
-                    "0";
-
-                document.body.appendChild(
-                    textarea
-                );
-
+                const textarea = document.createElement("textarea");
+                textarea.value = value;
+                textarea.style.position = "fixed";
+                textarea.style.opacity = "0";
+                document.body.appendChild(textarea);
                 textarea.select();
-
-                document.execCommand(
-                    "copy"
-                );
-
+                document.execCommand("copy");
                 textarea.remove();
             }
 
             if (button) {
-                const original =
-                    button.textContent;
-
-                button.textContent =
-                    "COPIED!";
-
-                setTimeout(
-                    function() {
-                        button.textContent =
-                            original;
-                    },
-                    1100
-                );
+                button.textContent = "COPIED!";
+                window.setTimeout(function() { button.textContent = original; }, 1200);
             }
         } catch (error) {
-            window.prompt(
-                "Copy profile URL:",
-                value
-            );
+            window.prompt("Copy profile URL:", value);
         }
     };
+
 
 
 window.MakiPublicProfiles = {
@@ -1540,13 +1540,19 @@ onAuthStateChanged(
             user || null;
 
         if (!user) {
-            localStorage.removeItem(
-                "makiiverse_public_id"
-            );
+            localStorage.removeItem("makiiverse_public_id");
 
-            window.location.href =
-                "login.html";
+            // Public profile pages are intentionally viewable without an account.
+            // Public_users and posts are read-only for guests under the current rules.
+            const sharedPublicId = getPublicIdFromPath();
+            if (sharedPublicId) {
+                makiCurrentPublicId = null;
+                makiRouterReady = true;
+                await openPublicProfile(sharedPublicId, false);
+                return;
+            }
 
+            window.location.href = "login.html";
             return;
         }
 
