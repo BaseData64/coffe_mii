@@ -17996,3 +17996,102 @@ input[type="submit"] {
         min-height: 40px;
     }
 }
+
+
+/* COMMUNITY DIRECTORY — grouped catalog sections */
+#vista-perfil .maki-cf-home-community-section + .maki-cf-home-community-section {
+    margin-top: 34px;
+}
+#vista-perfil .maki-cf-home-community-heading {
+    margin-bottom: 14px;
+}
+#vista-perfil .maki-cf-home-community-items {
+    margin-bottom: 4px;
+}
+#vista-perfil .maki-cf-home-icon.maki-cf-home-icon-contain {
+    object-fit: contain;
+    padding: 8px;
+    box-sizing: border-box;
+}
+@media (max-width: 700px) {
+    #vista-perfil .maki-cf-home-community-section + .maki-cf-home-community-section {
+        margin-top: 24px;
+    }
+    #vista-perfil .maki-cf-home-community-heading {
+        margin-left: -4px;
+        margin-right: -4px;
+        padding-left: 14px;
+    }
+    #vista-perfil .maki-cf-home-community-heading h2 {
+        font-size: 21px;
+    }
+}
+
+/* COMMUNITY DIRECTORY — numbered pagination */
+#vista-perfil .maki-community-page-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 4px -10px 12px;
+    padding-right: 20px;
+}
+#vista-perfil .maki-community-page-count {
+    color: rgba(255,255,255,.9);
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+#vista-perfil .maki-community-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 18px 0 10px;
+}
+#vista-perfil .maki-community-page-button,
+#vista-perfil .maki-community-page-arrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    height: 38px;
+    padding: 0 10px;
+    border: 1px solid rgba(255,255,255,.68);
+    border-radius: 7px;
+    background: rgba(255,255,255,.92);
+    color: #28718d;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: background .16s ease, color .16s ease, transform .16s ease;
+}
+#vista-perfil .maki-community-page-button:hover,
+#vista-perfil .maki-community-page-arrow:hover:not(:disabled) {
+    background: #e4f7ff;
+    transform: translateY(-1px);
+}
+#vista-perfil .maki-community-page-button.is-active {
+    border-color: #147da8;
+    background: #168ab8;
+    color: #fff;
+    box-shadow: 0 2px 7px rgba(0,67,103,.2);
+}
+#vista-perfil .maki-community-page-arrow:disabled {
+    opacity: .38;
+    cursor: default;
+}
+#vista-perfil .maki-community-page-button:focus-visible,
+#vista-perfil .maki-community-page-arrow:focus-visible {
+    outline: 2px solid #087ba6;
+    outline-offset: 2px;
+}
+@media (max-width: 600px) {
+    #vista-perfil .maki-community-page-button,
+    #vista-perfil .maki-community-page-arrow {
+        min-width: 40px;
+        height: 40px;
+    }
+}

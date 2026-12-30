@@ -18,3 +18,9 @@ The nine-digit Profile ID is generated and stored in Firebase. The **Share Profi
 ## Firebase notes
 
 The deployed site still uses the Firebase project configured in the JavaScript modules. Confirm that the Realtime Database rules published in Firebase match `database.rules.json`, and add the GitHub Pages hostname to Firebase Authentication's authorized domains if users need to sign in from the published site.
+
+## Community catalog
+
+The Communities home is rendered from `js/23-communities.js`. It contains nine Wii U game communities, grouped into Adventure & Creation, Multiplayer & Competition, and Party & Minigames, plus the separate General community. The catalog uses the existing Wii U game artwork in `img/COMMU WiiU v24`. New Wii U game cards should be added to that file with a unique `id`, an image path, a description, and a section ID. Keep the existing community IDs unchanged so previously published posts remain associated with their communities.
+
+When adding community IDs, update the accepted `communityId` values in `database.rules.json` as well. Publish the updated Realtime Database rules in Firebase; uploading the site files alone does not update the rules already deployed in Firebase.

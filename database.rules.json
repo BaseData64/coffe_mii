@@ -90,7 +90,7 @@
           ".validate": "!newData.exists() || newData.isString()"
         },
         "communityId": {
-          ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^(general|mario-kart-8|super-smash-bros|splatoon|minecraft|super-mario-3d-world|super-mario-maker|wii-party-u|yoshis-woolly-world|warioware)$/))"
+          ".validate": "!newData.exists() || (newData.isString() && newData.val().matches(/^(general|mario-kart-8|super-smash-bros|splatoon|minecraft|super-mario-3d-world|super-mario-maker|wii-party-u|yoshis-woolly-world|warioware|wii-u-homebrew|nintendo-wii|nintendo-switch|mario-kart-wii|roblox|epic-games|sonic-wii-u|meme-run|new-super-mario-bros-u|new-super-luigi-u|nintendo-land|shantae-pirates-curse|splatoon-gallery|tvii)$/))"
         }
       }
     },
@@ -139,7 +139,7 @@
           "createdAt"
         ],
         "$notificationId": {
-          ".validate": "!newData.exists() || (newData.hasChildren(['type','source','title','message','createdAt','read']) && newData.child('type').val() == 'chat_post_sent' && newData.child('source').val() == 'maki-bio-bot' && newData.child('title').isString() && newData.child('message').isString() && newData.child('createdAt').isNumber() && newData.child('read').isBoolean() && (!newData.child('preview').exists() || newData.child('preview').isString()) && (!newData.child('postId').exists() || newData.child('postId').isString()) && (!newData.child('postType').exists() || (newData.child('postType').isString() && (newData.child('postType').val() == 'texto' || newData.child('postType').val() == 'dibujo')))) && (!newData.child('communityId').exists() || (newData.child('communityId').isString() && newData.child('communityId').val().matches(/^(general|mario-kart-8|super-smash-bros|splatoon|minecraft|super-mario-3d-world|super-mario-maker|wii-party-u|yoshis-woolly-world|warioware)$/)))"
+          ".validate": "!newData.exists() || (newData.hasChildren(['type','source','title','message','createdAt','read']) && newData.child('type').val() == 'chat_post_sent' && newData.child('source').val() == 'maki-bio-bot' && newData.child('title').isString() && newData.child('message').isString() && newData.child('createdAt').isNumber() && newData.child('read').isBoolean() && (!newData.child('preview').exists() || newData.child('preview').isString()) && (!newData.child('postId').exists() || newData.child('postId').isString()) && (!newData.child('postType').exists() || (newData.child('postType').isString() && (newData.child('postType').val() == 'texto' || newData.child('postType').val() == 'dibujo')))) && (!newData.child('communityId').exists() || (newData.child('communityId').isString() && newData.child('communityId').val().matches(/^(general|mario-kart-8|super-smash-bros|splatoon|minecraft|super-mario-3d-world|super-mario-maker|wii-party-u|yoshis-woolly-world|warioware|wii-u-homebrew|nintendo-wii|nintendo-switch|mario-kart-wii|roblox|epic-games|sonic-wii-u|meme-run|new-super-mario-bros-u|new-super-luigi-u|nintendo-land|shantae-pirates-curse|splatoon-gallery|tvii)$/)))"
         }
       }
     },

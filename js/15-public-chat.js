@@ -1978,7 +1978,7 @@ function renderRealChat() {
                 );
             const postCommunity = typeof window.getMakiCommunityConfig === "function"
                 ? window.getMakiCommunityConfig(post.communityId || "general")
-                : { name: "General", image: "img/COMMU WiiU v24/NintendoHomebrewLogo.png" };
+                : { name: "General", image: "img/games/wii-u-logo-png_seeklogo-312570.png" };
 
             const isCurrentAccountPost = Boolean(
                 makiChatUser &&
