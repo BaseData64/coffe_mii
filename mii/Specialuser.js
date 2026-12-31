@@ -706,12 +706,25 @@
 
         if (badgeExistente) {
 
+            /*
+               No reasignar src en cada escaneo. En la versión anterior,
+               escribir el mismo src volvía a disparar MutationObserver,
+               generaba nuevos escaneos y podía hacer parpadear la insignia.
+            */
+            var rutaBadge = cuenta.badge || OFFICIAL_BADGE;
+            var rutaActual = badgeExistente.getAttribute("src") || "";
 
-            badgeExistente.src =
-                cuenta.badge
-                ||
-                OFFICIAL_BADGE;
+            if (rutaActual !== rutaBadge) {
+                badgeExistente.setAttribute("src", rutaBadge);
+            }
 
+            var tituloBadge = cuenta.role === "admin"
+                ? "Administrador"
+                : "Usuario verificado";
+
+            if (badgeExistente.title !== tituloBadge) {
+                badgeExistente.title = tituloBadge;
+            }
 
             return;
 
@@ -729,10 +742,10 @@
             );
 
 
-        badge.src =
-            cuenta.badge
-            ||
-            OFFICIAL_BADGE;
+        badge.setAttribute(
+            "src",
+            cuenta.badge || OFFICIAL_BADGE
+        );
 
 
         badge.className =
@@ -977,10 +990,6 @@
     function escanearPagina() {
 
 
-        limpiarBadgesViejos();
-
-
-
         var candidatos = [];
 
 
@@ -1210,22 +1219,74 @@
        - cambio de expresión del Mii
        ======================================================== */
 
+    /* Retirar marcas antiguas una sola vez, no en cada escaneo. */
+    limpiarBadgesViejos();
+
     if (
         typeof MutationObserver !==
         "undefined"
     ) {
 
 
-        var observer =
-            new MutationObserver(
+        function nodoEsInsignia(node) {
+            if (!node || node.nodeType !== 1) return false;
 
-                function () {
+            if (node.classList && (
+                node.classList.contains(BADGE_CLASS) ||
+                node.classList.contains("user-verified-mark")
+            )) {
+                return true;
+            }
 
+            return !!(
+                node.closest &&
+                node.closest("." + BADGE_CLASS + ", .user-verified-mark")
+            );
+        }
 
-                    programarEscaneo();
+        function mutacionRelevante(record) {
+            if (!record) return false;
 
+            if (record.type === "attributes") {
+                return !nodoEsInsignia(record.target);
+            }
+
+            if (record.type === "childList") {
+                if (nodoEsInsignia(record.target)) return false;
+
+                var changed = [];
+                var i;
+                for (i = 0; i < record.addedNodes.length; i++) {
+                    changed.push(record.addedNodes[i]);
+                }
+                for (i = 0; i < record.removedNodes.length; i++) {
+                    changed.push(record.removedNodes[i]);
                 }
 
+                if (!changed.length) return false;
+
+                for (i = 0; i < changed.length; i++) {
+                    var node = changed[i];
+                    if (node.nodeType !== 1 || !nodoEsInsignia(node)) {
+                        return true;
+                    }
+                }
+            }
+
+            return false;
+        }
+
+        var observer =
+            new MutationObserver(
+                function (records) {
+                    var i;
+                    for (i = 0; i < records.length; i++) {
+                        if (mutacionRelevante(records[i])) {
+                            programarEscaneo();
+                            return;
+                        }
+                    }
+                }
             );
 
 
@@ -1362,18 +1423,10 @@
        Es barato porque solo inspecciona URLs Mii.
        ======================================================== */
 
-    setInterval(
-
-        function () {
-
-
-            escanearPagina();
-
-        },
-
-        2000
-
-    );
+    /*
+       Sin setInterval global: MutationObserver y los escaneos iniciales
+       cubren los cambios reales sin recorrer el DOM cada dos segundos.
+    */
 
     window.MakiOfficialBadge = {
 

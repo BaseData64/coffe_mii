@@ -18169,3 +18169,401 @@ input[type="submit"] {
         object-position: center center !important;
     }
 }
+
+/* ============================================================
+   MAKIIVERSE — ANDROID / MOBILE CHAT BUBBLES & POST IMAGES
+   Keeps the Mii/avatar beside each message while preventing
+   flex children and attached images from forcing wide cards.
+   Desktop layout is intentionally unchanged.
+   ============================================================ */
+@media screen and (max-width: 700px) {
+    /* Main community feed: keep every post inside the phone width. */
+    #vista-quepasara #muro-mensajes {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 0 2px !important;
+        margin: 16px auto 0 !important;
+        gap: 14px !important;
+    }
+
+    #vista-quepasara #muro-mensajes > .miiverse-card {
+        display: grid !important;
+        grid-template-columns: 42px minmax(0, 1fr) !important;
+        align-items: start !important;
+        column-gap: 8px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        margin: 0 0 14px !important;
+        box-sizing: border-box !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-avatar,
+    #vista-quepasara #muro-mensajes > .miiverse-card > div:first-child {
+        box-sizing: border-box !important;
+        width: 42px !important;
+        min-width: 42px !important;
+        max-width: 42px !important;
+        height: 42px !important;
+        min-height: 42px !important;
+        max-height: 42px !important;
+        flex: 0 0 42px !important;
+        margin: 4px 0 0 !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-message-panel,
+    #vista-quepasara #muro-mensajes > .miiverse-card > div:last-child {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 0% !important;
+    }
+
+    /* Compact, wrapping header prevents long names/badges from widening it. */
+    #vista-quepasara #muro-mensajes .maki-chat-header,
+    #vista-quepasara #muro-mensajes > .miiverse-card > div:last-child > div:first-child {
+        box-sizing: border-box !important;
+        display: flex !important;
+        flex-wrap: wrap !important;
+        align-items: flex-start !important;
+        gap: 6px !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        padding: 9px 10px !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-name-row {
+        flex: 1 1 100% !important;
+        flex-wrap: wrap !important;
+        min-width: 0 !important;
+        gap: 5px !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-name-row > span:first-child {
+        max-width: 100% !important;
+        white-space: normal !important;
+        overflow-wrap: anywhere !important;
+        font-size: 15px !important;
+        line-height: 1.25 !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-header-right {
+        display: flex !important;
+        flex: 1 1 100% !important;
+        justify-content: flex-end !important;
+        min-width: 0 !important;
+        font-size: 10px !important;
+    }
+
+    /* Reduce inner whitespace and force text to wrap naturally. */
+    #vista-quepasara #muro-mensajes .maki-chat-body,
+    #vista-quepasara #muro-mensajes > .miiverse-card > div:last-child > div:nth-child(2) {
+        box-sizing: border-box !important;
+        min-width: 0 !important;
+        padding: 13px 11px !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-body > div,
+    #vista-quepasara #muro-mensajes > .miiverse-card > div:last-child > div:nth-child(2) > div {
+        min-width: 0 !important;
+        width: 100% !important;
+        gap: 0 !important;
+    }
+
+    /* Hide the legacy game icon beside the post on narrow screens;
+       the community is already named in the post context/header. */
+    #vista-quepasara #muro-mensajes > .miiverse-card > div:last-child > div:nth-child(2) > div > div:first-child {
+        display: none !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-body > div > div:last-child,
+    #vista-quepasara #muro-mensajes > .miiverse-card > div:last-child > div:nth-child(2) > div > div:last-child {
+        box-sizing: border-box !important;
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: 1 1 0% !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-body p,
+    #vista-quepasara #muro-mensajes > .miiverse-card > div:last-child p {
+        max-width: 100% !important;
+        font-size: clamp(14px, 3.9vw, 16px) !important;
+        line-height: 1.5 !important;
+        overflow-wrap: anywhere !important;
+        word-break: normal !important;
+    }
+
+    /* Attached and drawn images remain contained instead of filling the
+       entire height of a phone screen. Never crop the actual artwork. */
+    #vista-quepasara #muro-mensajes .maki-chat-image,
+    #vista-quepasara #muro-mensajes img[src^="data:image/"],
+    #vista-quepasara #muro-mensajes img[alt="Attached image"] {
+        display: block !important;
+        box-sizing: border-box !important;
+        width: auto !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 44vh !important;
+        object-fit: contain !important;
+        margin-top: 12px !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-footer {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 7px 9px !important;
+        padding: 8px 10px !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-yeah {
+        min-width: 82px !important;
+        min-height: 34px !important;
+        padding: 6px 10px !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-live-pill {
+        margin-left: auto !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    /* Public profile wall posts use the same compact two-column layout. */
+    #muro-posts-usuario {
+        box-sizing: border-box !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+    }
+
+    #muro-posts-usuario .maki-public-post {
+        display: grid !important;
+        grid-template-columns: 42px minmax(0, 1fr) !important;
+        align-items: start !important;
+        gap: 8px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        padding: 10px !important;
+        box-sizing: border-box !important;
+    }
+
+    #muro-posts-usuario .maki-public-post-mii {
+        width: 42px !important;
+        height: 42px !important;
+        min-width: 42px !important;
+        flex: 0 0 42px !important;
+    }
+
+    #muro-posts-usuario .maki-public-post-content {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        flex: 1 1 0% !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    #muro-posts-usuario .maki-public-post-text {
+        font-size: 14px !important;
+        line-height: 1.5 !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    #muro-posts-usuario .maki-public-post-image {
+        width: auto !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 42vh !important;
+        object-fit: contain !important;
+    }
+
+    /* Post detail popup: images and text stay within the phone viewport. */
+    #maki-post-detail-overlay {
+        padding: 7px !important;
+        box-sizing: border-box !important;
+    }
+
+    #maki-post-detail-overlay .maki-post-detail-window {
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        max-height: 94vh !important;
+    }
+
+    #maki-post-detail-overlay .maki-post-detail-scroll {
+        min-width: 0 !important;
+        padding: 9px !important;
+    }
+
+    #maki-post-detail-overlay .maki-post-detail-content {
+        min-width: 0 !important;
+        padding: 14px 11px !important;
+        font-size: 15px !important;
+        line-height: 1.5 !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    #maki-post-detail-overlay .maki-post-detail-image {
+        width: auto !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 44vh !important;
+        object-fit: contain !important;
+    }
+
+    /* About Me's retro speech-bubble post also fits narrow screens. */
+    #vista-sobremi .maki-retro-post {
+        min-width: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        gap: 7px !important;
+        box-sizing: border-box !important;
+    }
+
+    #vista-sobremi .maki-retro-avatar {
+        width: 42px !important;
+        height: 42px !important;
+        flex: 0 0 42px !important;
+    }
+
+    #vista-sobremi .maki-retro-pointer {
+        width: 9px !important;
+        flex: 0 0 9px !important;
+    }
+
+    #vista-sobremi .maki-retro-bubble {
+        min-width: 0 !important;
+        width: 0 !important;
+        max-width: 100% !important;
+        flex: 1 1 0% !important;
+    }
+
+    #vista-sobremi .maki-retro-post-body {
+        min-width: 0 !important;
+        padding: 12px !important;
+        overflow-wrap: anywhere !important;
+    }
+
+    #vista-sobremi .maki-retro-post-image {
+        width: auto !important;
+        max-width: 100% !important;
+        height: auto !important;
+        max-height: 42vh !important;
+        object-fit: contain !important;
+    }
+}
+
+@media screen and (max-width: 430px) {
+    #vista-quepasara #muro-mensajes > .miiverse-card {
+        grid-template-columns: 38px minmax(0, 1fr) !important;
+        column-gap: 7px !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-avatar,
+    #vista-quepasara #muro-mensajes > .miiverse-card > div:first-child {
+        width: 38px !important;
+        min-width: 38px !important;
+        max-width: 38px !important;
+        height: 38px !important;
+        min-height: 38px !important;
+        max-height: 38px !important;
+        flex-basis: 38px !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-body,
+    #vista-quepasara #muro-mensajes > .miiverse-card > div:last-child > div:nth-child(2) {
+        padding: 11px 9px !important;
+    }
+
+    #vista-quepasara #muro-mensajes .maki-chat-image,
+    #vista-quepasara #muro-mensajes img[src^="data:image/"],
+    #muro-posts-usuario .maki-public-post-image,
+    #maki-post-detail-overlay .maki-post-detail-image {
+        max-height: 38vh !important;
+    }
+
+    #muro-posts-usuario .maki-public-post {
+        grid-template-columns: 38px minmax(0, 1fr) !important;
+        gap: 7px !important;
+        padding: 9px !important;
+    }
+
+    #muro-posts-usuario .maki-public-post-mii {
+        width: 38px !important;
+        height: 38px !important;
+        min-width: 38px !important;
+        flex-basis: 38px !important;
+    }
+}
+
+
+/* ============================================================
+   MAKIIVERSE — VERIFIED BADGE STABILITY + RESPONSIVE SIZING
+   Keep the badge anchored to each Mii without animation/reflow.
+   ============================================================ */
+.maki-official-avatar-host {
+    position: relative !important;
+    isolation: isolate;
+}
+
+.maki-official-user-badge {
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: auto !important;
+    bottom: auto !important;
+    width: 34% !important;
+    height: 34% !important;
+    min-width: 12px !important;
+    min-height: 12px !important;
+    max-width: 32px !important;
+    max-height: 32px !important;
+    aspect-ratio: 1 / 1 !important;
+    box-sizing: border-box !important;
+    display: block !important;
+    object-fit: contain !important;
+    object-position: center !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    pointer-events: none !important;
+    z-index: 50 !important;
+}
+
+@media screen and (max-width: 1024px) {
+    .maki-official-user-badge {
+        width: 32% !important;
+        height: 32% !important;
+        min-width: 11px !important;
+        min-height: 11px !important;
+        max-width: 28px !important;
+        max-height: 28px !important;
+    }
+}
+
+@media screen and (max-width: 600px) {
+    .maki-official-user-badge {
+        width: 30% !important;
+        height: 30% !important;
+        min-width: 10px !important;
+        min-height: 10px !important;
+        max-width: 23px !important;
+        max-height: 23px !important;
+    }
+}
+
+@media screen and (max-width: 360px) {
+    .maki-official-user-badge {
+        width: 28% !important;
+        height: 28% !important;
+        min-width: 9px !important;
+        min-height: 9px !important;
+        max-width: 19px !important;
+        max-height: 19px !important;
+    }
+}
